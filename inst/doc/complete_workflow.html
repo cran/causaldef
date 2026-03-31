@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Deniz Akdemir" />
+
+<meta name="date" content="2026-03-26" />
+
+<title>Complete Workflow: From Data to Decision</title>
+
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+
+
+<style type="text/css">
+  code {
+    white-space: pre;
+  }
+  .sourceCode {
+    overflow: visible;
+  }
+</style>
+<style type="text/css" data-origin="pandoc">
+a.sourceLine { display: inline-block; line-height: 1.25; }
+a.sourceLine { pointer-events: none; color: inherit; text-decoration: inherit; }
+a.sourceLine:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode { white-space: pre; position: relative; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+code.sourceCode { white-space: pre-wrap; }
+a.sourceLine { text-indent: -1em; padding-left: 1em; }
+}
+pre.numberSource a.sourceLine
+  { position: relative; left: -4em; }
+pre.numberSource a.sourceLine::before
+  { content: attr(data-line-number);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; pointer-events: all; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {  }
+@media screen {
+a.sourceLine::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Complete Workflow: From Data to Decision</h1>
+<h4 class="author">Deniz Akdemir</h4>
+<h4 class="date">2026-03-26</h4>
+
+
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>This vignette demonstrates the complete <strong>causaldef</strong> workflow, from data specification through to policy decision-making. We show how Le Cam deficiency theory translates abstract statistical concepts into actionable clinical insights.</p>
+<p>The workflow consists of four stages:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Specify</strong> → Define the causal problem</li>
+<li><strong>Estimate</strong> → Compute deficiency for different adjustment strategies<br />
+</li>
+<li><strong>Diagnose</strong> → Validate assumptions using negative controls and sensitivity analysis</li>
+<li><strong>Decide</strong> → Compute policy regret bounds and make informed decisions</li>
+</ol>
+<hr />
+</div>
+<div id="part-1-gene-perturbation-study-continuous-outcome" class="section level2">
+<h2>Part 1: Gene Perturbation Study (Continuous Outcome)</h2>
+<p>We begin with the <code>gene_perturbation</code> dataset, which simulates a CRISPR knockout experiment. This illustrates the core workflow for continuous outcomes.</p>
+<div id="data-description" class="section level3">
+<h3>1.1 Data Description</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb1-1" data-line-number="1"><span class="kw">library</span>(causaldef)</a>
+<a class="sourceLine" id="cb1-2" data-line-number="2"><span class="kw">library</span>(ggplot2)</a>
+<a class="sourceLine" id="cb1-3" data-line-number="3"></a>
+<a class="sourceLine" id="cb1-4" data-line-number="4"><span class="kw">data</span>(gene_perturbation)</a>
+<a class="sourceLine" id="cb1-5" data-line-number="5"><span class="kw">str</span>(gene_perturbation)</a>
+<a class="sourceLine" id="cb1-6" data-line-number="6"><span class="co">#&gt; 'data.frame':    500 obs. of  6 variables:</span></a>
+<a class="sourceLine" id="cb1-7" data-line-number="7"><span class="co">#&gt;  $ sample_id        : Factor w/ 500 levels &quot;S1&quot;,&quot;S10&quot;,&quot;S100&quot;,..: 1 112 223 334 445 457 468 479 490 2 ...</span></a>
+<a class="sourceLine" id="cb1-8" data-line-number="8"><span class="co">#&gt;  $ batch            : Factor w/ 4 levels &quot;1&quot;,&quot;2&quot;,&quot;3&quot;,&quot;4&quot;: 3 4 4 2 2 2 4 3 4 4 ...</span></a>
+<a class="sourceLine" id="cb1-9" data-line-number="9"><span class="co">#&gt;  $ library_size     : num  948877 984900 868332 1052105 880271 ...</span></a>
+<a class="sourceLine" id="cb1-10" data-line-number="10"><span class="co">#&gt;  $ knockout_status  : Factor w/ 2 levels &quot;Control&quot;,&quot;Knockout&quot;: 2 1 1 1 1 2 2 1 2 1 ...</span></a>
+<a class="sourceLine" id="cb1-11" data-line-number="11"><span class="co">#&gt;  $ target_expression: num  8.64 11.54 12.32 12.94 8.29 ...</span></a>
+<a class="sourceLine" id="cb1-12" data-line-number="12"><span class="co">#&gt;  $ housekeeping_gene: num  6.59 9.42 8.57 9.22 6.38 ...</span></a></code></pre></div>
+<p><strong>Variables:</strong></p>
+<ul>
+<li><code>knockout_status</code>: Treatment (Control vs. Knockout)</li>
+<li><code>target_expression</code>: Primary outcome (gene expression level)</li>
+<li><code>housekeeping_gene</code>: Negative control outcome (shouldn’t be affected by knockout)</li>
+<li><code>batch</code>, <code>library_size</code>: Technical confounders</li>
+</ul>
+<p><strong>Causal Structure:</strong></p>
+<pre><code>      [Batch, Library Size]
+             |
+             v
+   [Knockout] -----&gt; [Target Expression]
+             \
+              \---X--&gt; [Housekeeping Gene]  (no causal effect)</code></pre>
+<p>The housekeeping gene is affected by the same technical variations but NOT by the knockout, making it an ideal negative control.</p>
+</div>
+<div id="step-1-specification" class="section level3">
+<h3>1.2 Step 1: Specification</h3>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb3-1" data-line-number="1">spec_gene &lt;-<span class="st"> </span><span class="kw">causal_spec</span>(</a>
+<a class="sourceLine" id="cb3-2" data-line-number="2">    <span class="dt">data =</span> gene_perturbation,</a>
+<a class="sourceLine" id="cb3-3" data-line-number="3">    <span class="dt">treatment =</span> <span class="st">&quot;knockout_status&quot;</span>,</a>
+<a class="sourceLine" id="cb3-4" data-line-number="4">    <span class="dt">outcome =</span> <span class="st">&quot;target_expression&quot;</span>,</a>
+<a class="sourceLine" id="cb3-5" data-line-number="5">    <span class="dt">covariates =</span> <span class="kw">c</span>(<span class="st">&quot;batch&quot;</span>, <span class="st">&quot;library_size&quot;</span>),</a>
+<a class="sourceLine" id="cb3-6" data-line-number="6">    <span class="dt">negative_control =</span> <span class="st">&quot;housekeeping_gene&quot;</span>,</a>
+<a class="sourceLine" id="cb3-7" data-line-number="7">    <span class="dt">estimand =</span> <span class="st">&quot;ATE&quot;</span>,</a>
+<a class="sourceLine" id="cb3-8" data-line-number="8">    <span class="dt">outcome_type =</span> <span class="st">&quot;continuous&quot;</span></a>
+<a class="sourceLine" id="cb3-9" data-line-number="9">)</a>
+<a class="sourceLine" id="cb3-10" data-line-number="10"><span class="co">#&gt; ✔ Created causal specification: n=500, 2 covariate(s)</span></a>
+<a class="sourceLine" id="cb3-11" data-line-number="11"></a>
+<a class="sourceLine" id="cb3-12" data-line-number="12"><span class="kw">print</span>(spec_gene)</a>
+<a class="sourceLine" id="cb3-13" data-line-number="13"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb3-14" data-line-number="14"><span class="co">#&gt; -- Causal Specification --------------------------------------------------</span></a>
+<a class="sourceLine" id="cb3-15" data-line-number="15"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb3-16" data-line-number="16"><span class="co">#&gt; * Treatment: knockout_status ( binary )</span></a>
+<a class="sourceLine" id="cb3-17" data-line-number="17"><span class="co">#&gt; * Outcome: target_expression ( continuous )</span></a>
+<a class="sourceLine" id="cb3-18" data-line-number="18"><span class="co">#&gt; * Covariates: batch, library_size </span></a>
+<a class="sourceLine" id="cb3-19" data-line-number="19"><span class="co">#&gt; * Sample size: 500 </span></a>
+<a class="sourceLine" id="cb3-20" data-line-number="20"><span class="co">#&gt; * Estimand: ATE </span></a>
+<a class="sourceLine" id="cb3-21" data-line-number="21"><span class="co">#&gt; * Negative control: housekeeping_gene</span></a></code></pre></div>
+</div>
+<div id="step-2-deficiency-estimation" class="section level3">
+<h3>1.3 Step 2: Deficiency Estimation</h3>
+<p>We compare three adjustment strategies:</p>
+<ol style="list-style-type: decimal">
+<li><strong>Unadjusted</strong>: Ignores technical confounders</li>
+<li><strong>IPTW</strong>: Reweights samples to balance batch and library size</li>
+<li><strong>AIPW</strong>: Augmented IPTW (doubly robust)</li>
+</ol>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb4-1" data-line-number="1">deficiency_gene &lt;-<span class="st"> </span><span class="kw">estimate_deficiency</span>(</a>
+<a class="sourceLine" id="cb4-2" data-line-number="2">    spec_gene,</a>
+<a class="sourceLine" id="cb4-3" data-line-number="3">    <span class="dt">methods =</span> <span class="kw">c</span>(<span class="st">&quot;unadjusted&quot;</span>, <span class="st">&quot;iptw&quot;</span>, <span class="st">&quot;aipw&quot;</span>),</a>
+<a class="sourceLine" id="cb4-4" data-line-number="4">    <span class="dt">n_boot =</span> <span class="dv">100</span> <span class="co"># Use more for production (e.g., 1000)</span></a>
+<a class="sourceLine" id="cb4-5" data-line-number="5">)</a>
+<a class="sourceLine" id="cb4-6" data-line-number="6"><span class="co">#&gt; ℹ Inferred treatment value: Knockout</span></a>
+<a class="sourceLine" id="cb4-7" data-line-number="7"><span class="co">#&gt; ℹ Estimating deficiency: unadjusted</span></a>
+<a class="sourceLine" id="cb4-8" data-line-number="8"><span class="co">#&gt; ℹ Estimating deficiency: iptw</span></a>
+<a class="sourceLine" id="cb4-9" data-line-number="9"><span class="co">#&gt; ℹ Estimating deficiency: aipw</span></a>
+<a class="sourceLine" id="cb4-10" data-line-number="10"></a>
+<a class="sourceLine" id="cb4-11" data-line-number="11"><span class="kw">print</span>(deficiency_gene)</a>
+<a class="sourceLine" id="cb4-12" data-line-number="12"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb4-13" data-line-number="13"><span class="co">#&gt; -- Deficiency Proxy Estimates (PS-TV) ------</span></a>
+<a class="sourceLine" id="cb4-14" data-line-number="14"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb4-15" data-line-number="15"><span class="co">#&gt;      Method  Delta     SE               CI            Quality</span></a>
+<a class="sourceLine" id="cb4-16" data-line-number="16"><span class="co">#&gt;  unadjusted 0.1424 0.0428 [0.1241, 0.2803] Insufficient (Red)</span></a>
+<a class="sourceLine" id="cb4-17" data-line-number="17"><span class="co">#&gt;        iptw 0.0368 0.0140 [0.0234, 0.0712]  Excellent (Green)</span></a>
+<a class="sourceLine" id="cb4-18" data-line-number="18"><span class="co">#&gt;        aipw 0.0368 0.0122 [0.0259, 0.0707]  Excellent (Green)</span></a>
+<a class="sourceLine" id="cb4-19" data-line-number="19"><span class="co">#&gt; Note: delta is a propensity-score TV proxy (overlap/balance diagnostic).</span></a>
+<a class="sourceLine" id="cb4-20" data-line-number="20"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb4-21" data-line-number="21"><span class="co">#&gt; Best method: iptw (delta = 0.0368 )</span></a></code></pre></div>
+<p><strong>Interpretation:</strong></p>
+<ul>
+<li><strong>δ ≈ 0</strong>: The adjustment creates a “synthetic RCT” (observational data approximates what we’d see if knockout were randomized)</li>
+<li><strong>δ &gt; 0.1</strong>: Substantial distributional mismatch remains; causal conclusions are uncertain</li>
+</ul>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb5-1" data-line-number="1"><span class="kw">plot</span>(deficiency_gene, <span class="dt">type =</span> <span class="st">&quot;bar&quot;</span>)</a></code></pre></div>
+<p><img src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="step-3-diagnose-with-negative-control" class="section level3">
+<h3>1.4 Step 3: Diagnose with Negative Control</h3>
+<p>The negative control diagnostic tests whether our adjustment removes ALL confounding, not just the measured confounders.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb6-1" data-line-number="1">nc_test &lt;-<span class="st"> </span><span class="kw">nc_diagnostic</span>(</a>
+<a class="sourceLine" id="cb6-2" data-line-number="2">    spec_gene,</a>
+<a class="sourceLine" id="cb6-3" data-line-number="3">    <span class="dt">method =</span> <span class="st">&quot;iptw&quot;</span>,</a>
+<a class="sourceLine" id="cb6-4" data-line-number="4">    <span class="dt">alpha =</span> <span class="fl">0.05</span>,</a>
+<a class="sourceLine" id="cb6-5" data-line-number="5">    <span class="dt">n_boot =</span> <span class="dv">100</span></a>
+<a class="sourceLine" id="cb6-6" data-line-number="6">)</a>
+<a class="sourceLine" id="cb6-7" data-line-number="7"><span class="co">#&gt; ℹ Using kappa = 1 (conservative). Consider domain-specific estimation or sensitivity analysis via kappa_range.</span></a>
+<a class="sourceLine" id="cb6-8" data-line-number="8"><span class="co">#&gt; ✔ No evidence against causal assumptions (p = 0.10891 )</span></a>
+<a class="sourceLine" id="cb6-9" data-line-number="9"></a>
+<a class="sourceLine" id="cb6-10" data-line-number="10"><span class="kw">print</span>(nc_test)</a>
+<a class="sourceLine" id="cb6-11" data-line-number="11"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb6-12" data-line-number="12"><span class="co">#&gt; -- Negative Control Diagnostic ----------------------------------------</span></a>
+<a class="sourceLine" id="cb6-13" data-line-number="13"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb6-14" data-line-number="14"><span class="co">#&gt; * screening statistic (weighted corr): 0.0821 </span></a>
+<a class="sourceLine" id="cb6-15" data-line-number="15"><span class="co">#&gt; * delta_NC (association proxy): 0.0821 </span></a>
+<a class="sourceLine" id="cb6-16" data-line-number="16"><span class="co">#&gt; * delta bound (under kappa alignment): 0.0821 (kappa = 1 )</span></a>
+<a class="sourceLine" id="cb6-17" data-line-number="17"><span class="co">#&gt; * screening p-value: 0.10891 </span></a>
+<a class="sourceLine" id="cb6-18" data-line-number="18"><span class="co">#&gt; * screening method: weighted_permutation_correlation </span></a>
+<a class="sourceLine" id="cb6-19" data-line-number="19"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb6-20" data-line-number="20"><span class="co">#&gt; RESULT: NOT REJECTED. This is a screening result, not proof that confounding is absent.</span></a>
+<a class="sourceLine" id="cb6-21" data-line-number="21"><span class="co">#&gt; </span><span class="al">NOTE</span><span class="co">: Your effect estimate must exceed the Noise Floor (delta_bound) to be meaningful.</span></a></code></pre></div>
+<p><strong>Decision Logic:</strong></p>
+<table>
+<colgroup>
+<col width="25%"></col>
+<col width="50%"></col>
+<col width="25%"></col>
+</colgroup>
+<thead>
+<tr class="header">
+<th>Result</th>
+<th>Interpretation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>falsified = FALSE</code></td>
+<td>No evidence of residual confounding</td>
+<td>Proceed with analysis</td>
+</tr>
+<tr class="even">
+<td><code>falsified = TRUE</code></td>
+<td>Residual confounding detected</td>
+<td>Add covariates or acknowledge limitations</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="step-4-policy-decision" class="section level3">
+<h3>1.5 Step 4: Policy Decision</h3>
+<p>Suppose we’re deciding whether to pursue this gene target for drug development. The utility is measured on a scale where: - 0 = no promise (no effect on expression) - 10 = maximum promise (strong effect)</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb7-1" data-line-number="1">bounds_gene &lt;-<span class="st"> </span><span class="kw">policy_regret_bound</span>(</a>
+<a class="sourceLine" id="cb7-2" data-line-number="2">    deficiency_gene,</a>
+<a class="sourceLine" id="cb7-3" data-line-number="3">    <span class="dt">utility_range =</span> <span class="kw">c</span>(<span class="dv">0</span>, <span class="dv">10</span>)</a>
+<a class="sourceLine" id="cb7-4" data-line-number="4">)</a>
+<a class="sourceLine" id="cb7-5" data-line-number="5"><span class="co">#&gt; Warning: Multiple fitted methods are available but `method` was not specified.</span></a>
+<a class="sourceLine" id="cb7-6" data-line-number="6"><span class="co">#&gt; ℹ Using the smallest available delta across methods is optimistic after model</span></a>
+<a class="sourceLine" id="cb7-7" data-line-number="7"><span class="co">#&gt;   selection.</span></a>
+<a class="sourceLine" id="cb7-8" data-line-number="8"><span class="co">#&gt; ℹ For a pre-specified decision bound, call `policy_regret_bound()` with `method</span></a>
+<a class="sourceLine" id="cb7-9" data-line-number="9"><span class="co">#&gt;   = '&lt;chosen method&gt;'`.</span></a>
+<a class="sourceLine" id="cb7-10" data-line-number="10"><span class="co">#&gt; ℹ Transfer penalty: 0.3676 (delta = 0.0368)</span></a>
+<a class="sourceLine" id="cb7-11" data-line-number="11"></a>
+<a class="sourceLine" id="cb7-12" data-line-number="12"><span class="kw">print</span>(bounds_gene)</a>
+<a class="sourceLine" id="cb7-13" data-line-number="13"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb7-14" data-line-number="14"><span class="co">#&gt; -- Policy Regret Bounds -------------------------------------------------</span></a>
+<a class="sourceLine" id="cb7-15" data-line-number="15"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb7-16" data-line-number="16"><span class="co">#&gt; * Deficiency delta: 0.0368 </span></a>
+<a class="sourceLine" id="cb7-17" data-line-number="17"><span class="co">#&gt; * Delta mode: point </span></a>
+<a class="sourceLine" id="cb7-18" data-line-number="18"><span class="co">#&gt; * Delta method: iptw </span></a>
+<a class="sourceLine" id="cb7-19" data-line-number="19"><span class="co">#&gt; * Delta selection: minimum across fitted methods </span></a>
+<a class="sourceLine" id="cb7-20" data-line-number="20"><span class="co">#&gt; * Utility range: [0, 10]</span></a>
+<a class="sourceLine" id="cb7-21" data-line-number="21"><span class="co">#&gt; * Transfer penalty: 0.3676 (additive regret upper bound)</span></a>
+<a class="sourceLine" id="cb7-22" data-line-number="22"><span class="co">#&gt; * Minimax floor: 0.1838 (worst-case lower bound)</span></a>
+<a class="sourceLine" id="cb7-23" data-line-number="23"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb7-24" data-line-number="24"><span class="co">#&gt; Note: this is a plug-in bound using a deficiency proxy rather than an identified exact deficiency.</span></a>
+<a class="sourceLine" id="cb7-25" data-line-number="25"><span class="co">#&gt; Note: minimum-across-methods selection is optimistic after model selection.</span></a>
+<a class="sourceLine" id="cb7-26" data-line-number="26"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb7-27" data-line-number="27"><span class="co">#&gt; Interpretation: Transfer penalty is 3.7 % of utility range given delta</span></a></code></pre></div>
+<p><strong>Regret Bounds:</strong></p>
+<p><code>policy_regret_bound()</code> reports:</p>
+<ul>
+<li><strong>Transfer penalty</strong> <span class="math inline">\(M\cdot\delta\)</span>: additive worst-case regret inflation term, and</li>
+<li><strong>Minimax safety floor</strong> <span class="math inline">\((M/2)\cdot\delta\)</span>: irreducible worst-case regret when <span class="math inline">\(\delta&gt;0\)</span>.</li>
+</ul>
+<p><strong>Decision Rule:</strong> - If <code>transfer_penalty</code> &lt; acceptable risk threshold → <strong>Proceed with confidence</strong> - If <code>transfer_penalty</code> &gt; acceptable risk threshold → <strong>Seek more evidence</strong></p>
+</div>
+<div id="effect-estimation" class="section level3">
+<h3>1.6 Effect Estimation</h3>
+<p>Finally, we estimate the causal effect using the best-performing method:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb8-1" data-line-number="1">effect_gene &lt;-<span class="st"> </span><span class="kw">estimate_effect</span>(</a>
+<a class="sourceLine" id="cb8-2" data-line-number="2">    deficiency_gene,</a>
+<a class="sourceLine" id="cb8-3" data-line-number="3">    <span class="dt">target_method =</span> <span class="st">&quot;iptw&quot;</span></a>
+<a class="sourceLine" id="cb8-4" data-line-number="4">)</a>
+<a class="sourceLine" id="cb8-5" data-line-number="5"></a>
+<a class="sourceLine" id="cb8-6" data-line-number="6"><span class="kw">print</span>(effect_gene)</a>
+<a class="sourceLine" id="cb8-7" data-line-number="7"><span class="co">#&gt; </span></a>
+<a class="sourceLine" id="cb8-8" data-line-number="8"><span class="co">#&gt; -- Causal Effect Estimate ----------------------</span></a>
+<a class="sourceLine" id="cb8-9" data-line-number="9"><span class="co">#&gt; Method:    iptw </span></a>
+<a class="sourceLine" id="cb8-10" data-line-number="10"><span class="co">#&gt; Type:      ATE </span></a>
+<a class="sourceLine" id="cb8-11" data-line-number="11"><span class="co">#&gt; Contrast:  Knockout vs Control </span></a>
+<a class="sourceLine" id="cb8-12" data-line-number="12"><span class="co">#&gt; Estimate:  -1.7085</span></a></code></pre></div>
+<p><strong>Complete Report:</strong></p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb9-1" data-line-number="1"><span class="kw">cat</span>(<span class="kw">sprintf</span>(</a>
+<a class="sourceLine" id="cb9-2" data-line-number="2">    <span class="st">&quot;</span></a>
+<a class="sourceLine" id="cb9-3" data-line-number="3"><span class="st">## Gene Perturbation Analysis Report</span></a>
+<a class="sourceLine" id="cb9-4" data-line-number="4"></a>
+<a class="sourceLine" id="cb9-5" data-line-number="5"><span class="st">**Treatment Effect (IPTW-adjusted):** %.2f log2 expression units</span></a>
+<a class="sourceLine" id="cb9-6" data-line-number="6"><span class="st">**Deficiency (δ):** %.3f</span></a>
+<a class="sourceLine" id="cb9-7" data-line-number="7"><span class="st">**Negative Control Test:** %s (p = %.3f)</span></a>
+<a class="sourceLine" id="cb9-8" data-line-number="8"><span class="st">**Transfer Penalty:** %.3f on [0, 10] scale</span></a>
+<a class="sourceLine" id="cb9-9" data-line-number="9"><span class="st">**Minimax Safety Floor:** %.3f on [0, 10] scale</span></a>
+<a class="sourceLine" id="cb9-10" data-line-number="10"></a>
+<a class="sourceLine" id="cb9-11" data-line-number="11"><span class="st">**Conclusion:** %s</span></a>
+<a class="sourceLine" id="cb9-12" data-line-number="12"><span class="st">&quot;</span>,</a>
+<a class="sourceLine" id="cb9-13" data-line-number="13">    effect_gene<span class="op">$</span>estimate,</a>
+<a class="sourceLine" id="cb9-14" data-line-number="14">    deficiency_gene<span class="op">$</span>estimates[<span class="st">&quot;iptw&quot;</span>],</a>
+<a class="sourceLine" id="cb9-15" data-line-number="15">    <span class="kw">ifelse</span>(nc_test<span class="op">$</span>falsified, <span class="st">&quot;FAILED&quot;</span>, <span class="st">&quot;PASSED&quot;</span>),</a>
+<a class="sourceLine" id="cb9-16" data-line-number="16">    nc_test<span class="op">$</span>p_value,</a>
+<a class="sourceLine" id="cb9-17" data-line-number="17">    bounds_gene<span class="op">$</span>transfer_penalty,</a>
+<a class="sourceLine" id="cb9-18" data-line-number="18">    bounds_gene<span class="op">$</span>minimax_floor,</a>
+<a class="sourceLine" id="cb9-19" data-line-number="19">    <span class="kw">ifelse</span>(nc_test<span class="op">$</span>falsified,</a>
+<a class="sourceLine" id="cb9-20" data-line-number="20">        <span class="st">&quot;Residual confounding detected. Interpret with caution.&quot;</span>,</a>
+<a class="sourceLine" id="cb9-21" data-line-number="21">        <span class="kw">ifelse</span>(bounds_gene<span class="op">$</span>transfer_penalty <span class="op">&lt;</span><span class="st"> </span><span class="fl">0.5</span>,</a>
+<a class="sourceLine" id="cb9-22" data-line-number="22">            <span class="st">&quot;Strong evidence supporting treatment effect.&quot;</span>,</a>
+<a class="sourceLine" id="cb9-23" data-line-number="23">            <span class="st">&quot;Moderate evidence; consider additional validation.&quot;</span></a>
+<a class="sourceLine" id="cb9-24" data-line-number="24">        )</a>
+<a class="sourceLine" id="cb9-25" data-line-number="25">    )</a>
+<a class="sourceLine" id="cb9-26" data-line-number="26">))</a></code></pre></div>
+</div>
+</div>
+<div id="gene-perturbation-analysis-report" class="section level2">
+<h2>Gene Perturbation Analysis Report</h2>
+<p><strong>Treatment Effect (IPTW-adjusted):</strong> -1.71 log2 expression units <strong>Deficiency (δ):</strong> 0.037 <strong>Negative Control Test:</strong> PASSED (p = 0.109) <strong>Transfer Penalty:</strong> 0.368 on [0, 10] scale <strong>Minimax Safety Floor:</strong> 0.184 on [0, 10] scale</p>
+<p><strong>Conclusion:</strong> Strong evidence supporting treatment effect.</p>
+<hr />
+</div>
+<div id="part-2-hematopoietic-cell-transplantation-survival-outcome" class="section level2">
+<h2>Part 2: Hematopoietic Cell Transplantation (Survival Outcome)</h2>
+<p>Next, we analyze the <code>hct_outcomes</code> dataset, which mimics a retrospective registry study comparing conditioning regimens in HCT.</p>
+<div id="data-description-1" class="section level3">
+<h3>2.1 Data Description</h3>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb10-1" data-line-number="1"><span class="kw">data</span>(hct_outcomes)</a>
+<a class="sourceLine" id="cb10-2" data-line-number="2"><span class="kw">str</span>(hct_outcomes)</a>
+<a class="sourceLine" id="cb10-3" data-line-number="3"><span class="co">#&gt; 'data.frame':    800 obs. of  8 variables:</span></a>
+<a class="sourceLine" id="cb10-4" data-line-number="4"><span class="co">#&gt;  $ id                    : int  1 2 3 4 5 6 7 8 9 10 ...</span></a>
+<a class="sourceLine" id="cb10-5" data-line-number="5"><span class="co">#&gt;  $ age                   : num  57 50 59 65 54 48 55 49 46 58 ...</span></a>
+<a class="sourceLine" id="cb10-6" data-line-number="6"><span class="co">#&gt;  $ disease_status        : Factor w/ 3 levels &quot;Advanced&quot;,&quot;Early&quot;,..: 2 2 3 2 1 2 2 1 2 2 ...</span></a>
+<a class="sourceLine" id="cb10-7" data-line-number="7"><span class="co">#&gt;  $ kps                   : num  89 85 97 84 96 64 88 73 82 100 ...</span></a>
+<a class="sourceLine" id="cb10-8" data-line-number="8"><span class="co">#&gt;  $ donor_type            : Factor w/ 3 levels &quot;HLA-Matched&quot;,..: 1 2 2 3 3 2 2 1 1 2 ...</span></a>
+<a class="sourceLine" id="cb10-9" data-line-number="9"><span class="co">#&gt;  $ conditioning_intensity: Factor w/ 2 levels &quot;Myeloablative&quot;,..: 1 2 1 1 2 1 1 1 1 1 ...</span></a>
+<a class="sourceLine" id="cb10-10" data-line-number="10"><span class="co">#&gt;  $ time_to_event         : num  14.31 11.05 20.23 2.9 2.22 ...</span></a>
+<a class="sourceLine" id="cb10-11" data-line-number="11"><span class="co">#&gt;  $ event_status          : Factor w/ 3 levels &quot;Censored&quot;,&quot;Death&quot;,..: 3 3 3 3 3 2 3 3 3 3 ...</span></a>
+<a class="sourceLine" id="cb10-12" data-line-number="12"></a>
+<a class="sourceLine" id="cb10-13" data-line-number="13"><span class="co"># Summarize key variables</span></a>
+<a class="sourceLine" id="cb10-14" data-line-number="14"><span class="kw">summary</span>(hct_outcomes[, <span class="kw">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;kps&quot;</span>, <span class="st">&quot;time_to_event&quot;</span>)])</a>
+<a class="sourceLine" id="cb10-15" data-line-number="15"><span class="co">#&gt;       age             kps         time_to_event   </span></a>
+<a class="sourceLine" id="cb10-16" data-line-number="16"><span class="co">#&gt;  Min.   :15.00   Min.   : 60.00   Min.   : 0.000  </span></a>
+<a class="sourceLine" id="cb10-17" data-line-number="17"><span class="co">#&gt;  1st Qu.:42.00   1st Qu.: 77.00   1st Qu.: 3.305  </span></a>
+<a class="sourceLine" id="cb10-18" data-line-number="18"><span class="co">#&gt;  Median :50.00   Median : 85.00   Median : 8.220  </span></a>
+<a class="sourceLine" id="cb10-19" data-line-number="19"><span class="co">#&gt;  Mean   :49.96   Mean   : 84.26   Mean   :12.605  </span></a>
+<a class="sourceLine" id="cb10-20" data-line-number="20"><span class="co">#&gt;  3rd Qu.:58.00   3rd Qu.: 92.00   3rd Qu.:17.905  </span></a>
+<a class="sourceLine" id="cb10-21" data-line-number="21"><span class="co">#&gt;  Max.   :89.00   Max.   :100.00   Max.   :86.080</span></a>
+<a class="sourceLine" id="cb10-22" data-line-number="22"><span class="kw">table</span>(hct_outcomes<span class="op">$</span>conditioning_intensity, hct_outcomes<span class="op">$</span>event_status)</a>
+<a class="sourceLine" id="cb10-23" data-line-number="23"><span class="co">#&gt;                </span></a>
+<a class="sourceLine" id="cb10-24" data-line-number="24"><span class="co">#&gt;                 Censored Death Relapse</span></a>
+<a class="sourceLine" id="cb10-25" data-line-number="25"><span class="co">#&gt;   Myeloablative      117   119     486</span></a>
+<a class="sourceLine" id="cb10-26" data-line-number="26"><span class="co">#&gt;   Reduced              6    12      60</span></a></code></pre></div>
+<p><strong>Clinical Context:</strong></p>
+<ul>
+<li><strong>Myeloablative conditioning</strong>: High-intensity chemotherapy (younger, healthier patients)</li>
+<li><strong>Reduced-intensity conditioning</strong>: Lower dose (older, sicker patients)</li>
+<li><strong>Outcome</strong>: Time to death or relapse</li>
+</ul>
+<p>The key challenge is <strong>confounding by indication</strong>: doctors assign treatment based on patient status, making naive comparisons biased.</p>
+</div>
+<div id="step-1-survival-specification" class="section level3">
+<h3>2.2 Step 1: Survival Specification</h3>
+<p>Executable survival-effect code in this section requires a compatible <code>survival</code> runtime. In the current support matrix, that means <code>R &gt;= 4.0</code>.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb11-1" data-line-number="1"><span class="co"># Create binary event indicator</span></a>
+<a class="sourceLine" id="cb11-2" data-line-number="2">hct_outcomes<span class="op">$</span>event &lt;-<span class="st"> </span><span class="kw">ifelse</span>(hct_outcomes<span class="op">$</span>event_status <span class="op">!=</span><span class="st"> &quot;Censored&quot;</span>, <span class="dv">1</span>, <span class="dv">0</span>)</a>
+<a class="sourceLine" id="cb11-3" data-line-number="3"></a>
+<a class="sourceLine" id="cb11-4" data-line-number="4">spec_hct &lt;-<span class="st"> </span><span class="kw">causal_spec_survival</span>(</a>
+<a class="sourceLine" id="cb11-5" data-line-number="5">    <span class="dt">data =</span> hct_outcomes,</a>
+<a class="sourceLine" id="cb11-6" data-line-number="6">    <span class="dt">treatment =</span> <span class="st">&quot;conditioning_intensity&quot;</span>,</a>
+<a class="sourceLine" id="cb11-7" data-line-number="7">    <span class="dt">time =</span> <span class="st">&quot;time_to_event&quot;</span>,</a>
+<a class="sourceLine" id="cb11-8" data-line-number="8">    <span class="dt">event =</span> <span class="st">&quot;event&quot;</span>,</a>
+<a class="sourceLine" id="cb11-9" data-line-number="9">    <span class="dt">covariates =</span> <span class="kw">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;disease_status&quot;</span>, <span class="st">&quot;kps&quot;</span>, <span class="st">&quot;donor_type&quot;</span>),</a>
+<a class="sourceLine" id="cb11-10" data-line-number="10">    <span class="dt">estimand =</span> <span class="st">&quot;RMST&quot;</span>,</a>
+<a class="sourceLine" id="cb11-11" data-line-number="11">    <span class="dt">horizon =</span> <span class="dv">24</span> <span class="co"># 24-month restricted mean survival time</span></a>
+<a class="sourceLine" id="cb11-12" data-line-number="12">)</a>
+<a class="sourceLine" id="cb11-13" data-line-number="13"></a>
+<a class="sourceLine" id="cb11-14" data-line-number="14"><span class="kw">print</span>(spec_hct)</a></code></pre></div>
+</div>
+<div id="step-2-deficiency-estimation-1" class="section level3">
+<h3>2.3 Step 2: Deficiency Estimation</h3>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb12-1" data-line-number="1">deficiency_hct &lt;-<span class="st"> </span><span class="kw">estimate_deficiency</span>(</a>
+<a class="sourceLine" id="cb12-2" data-line-number="2">    spec_hct,</a>
+<a class="sourceLine" id="cb12-3" data-line-number="3">    <span class="dt">methods =</span> <span class="kw">c</span>(<span class="st">&quot;unadjusted&quot;</span>, <span class="st">&quot;iptw&quot;</span>),</a>
+<a class="sourceLine" id="cb12-4" data-line-number="4">    <span class="dt">n_boot =</span> <span class="dv">50</span> <span class="co"># Use more for production</span></a>
+<a class="sourceLine" id="cb12-5" data-line-number="5">)</a>
+<a class="sourceLine" id="cb12-6" data-line-number="6"></a>
+<a class="sourceLine" id="cb12-7" data-line-number="7"><span class="kw">print</span>(deficiency_hct)</a></code></pre></div>
+<p><strong>Clinical Interpretation:</strong></p>
+<p>The deficiency tells us how much our observational evidence differs from what an RCT would provide:</p>
+<ul>
+<li><strong>Unadjusted δ</strong>: High, reflecting strong selection bias (young patients → myeloablative)</li>
+<li><strong>IPTW δ</strong>: Lower, IPTW reweights to balance baseline covariates</li>
+</ul>
+</div>
+<div id="step-3-confounding-frontier" class="section level3">
+<h3>2.4 Step 3: Confounding Frontier</h3>
+<p>Beyond point estimates, we can map a <em>sensitivity analysis</em> showing how deficiency varies with hypothetical unmeasured confounding:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb13-1" data-line-number="1">frontier &lt;-<span class="st"> </span><span class="kw">confounding_frontier</span>(</a>
+<a class="sourceLine" id="cb13-2" data-line-number="2">    spec_hct,</a>
+<a class="sourceLine" id="cb13-3" data-line-number="3">    <span class="dt">alpha_range =</span> <span class="kw">c</span>(<span class="op">-</span><span class="dv">2</span>, <span class="dv">2</span>), <span class="co"># Confounding path: U → Treatment</span></a>
+<a class="sourceLine" id="cb13-4" data-line-number="4">    <span class="dt">gamma_range =</span> <span class="kw">c</span>(<span class="op">-</span><span class="dv">2</span>, <span class="dv">2</span>), <span class="co"># Confounding path: U → Outcome</span></a>
+<a class="sourceLine" id="cb13-5" data-line-number="5">    <span class="dt">grid_size =</span> <span class="dv">30</span></a>
+<a class="sourceLine" id="cb13-6" data-line-number="6">)</a>
+<a class="sourceLine" id="cb13-7" data-line-number="7"></a>
+<a class="sourceLine" id="cb13-8" data-line-number="8"><span class="kw">print</span>(frontier)</a>
+<a class="sourceLine" id="cb13-9" data-line-number="9"><span class="kw">plot</span>(frontier)</a></code></pre></div>
+<p><strong>Reading the Frontier Map:</strong></p>
+<ul>
+<li><strong>Center</strong> (α = 0 or γ = 0): No unmeasured confounding → δ = 0</li>
+<li><strong>Corners</strong>: Strong confounding on both paths → high δ</li>
+<li><strong>Observed covariates</strong> (dots): Benchmark strengths of measured confounders</li>
+</ul>
+<p>If an unmeasured confounder would need extreme strength (beyond observed benchmarks) to substantially increase δ, conclusions are robust.</p>
+</div>
+<div id="step-4-policy-regret-and-rmst-effect" class="section level3">
+<h3>2.5 Step 4: Policy Regret and RMST Effect</h3>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb14-1" data-line-number="1"><span class="co"># Utility = months of survival (horizon = 24)</span></a>
+<a class="sourceLine" id="cb14-2" data-line-number="2">bounds_hct &lt;-<span class="st"> </span><span class="kw">policy_regret_bound</span>(</a>
+<a class="sourceLine" id="cb14-3" data-line-number="3">    deficiency_hct,</a>
+<a class="sourceLine" id="cb14-4" data-line-number="4">    <span class="dt">utility_range =</span> <span class="kw">c</span>(<span class="dv">0</span>, <span class="dv">24</span>)</a>
+<a class="sourceLine" id="cb14-5" data-line-number="5">)</a>
+<a class="sourceLine" id="cb14-6" data-line-number="6"></a>
+<a class="sourceLine" id="cb14-7" data-line-number="7"><span class="kw">print</span>(bounds_hct)</a></code></pre></div>
+<p><strong>Clinical Regret Bounds:</strong></p>
+<p>If δ = 0.05 with M = 24 months: - Transfer penalty = 24 × 0.05 = <strong>1.2 months</strong> - Minimax safety floor = 0.5 × 24 × 0.05 = <strong>0.6 months</strong></p>
+<p>This means even with perfect decision-making, the observational evidence can inflate regret by up to about 1.2 months on the 0–24 month utility scale, and there is an unavoidable worst-case floor of about 0.6 months when <span class="math inline">\(\delta&gt;0\)</span>.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb15-1" data-line-number="1"><span class="co"># Estimate RMST difference</span></a>
+<a class="sourceLine" id="cb15-2" data-line-number="2">effect_hct &lt;-<span class="st"> </span><span class="kw">estimate_effect</span>(</a>
+<a class="sourceLine" id="cb15-3" data-line-number="3">    deficiency_hct,</a>
+<a class="sourceLine" id="cb15-4" data-line-number="4">    <span class="dt">target_method =</span> <span class="st">&quot;iptw&quot;</span>,</a>
+<a class="sourceLine" id="cb15-5" data-line-number="5">    <span class="dt">contrast =</span> <span class="kw">c</span>(<span class="st">&quot;Myeloablative&quot;</span>, <span class="st">&quot;Reduced&quot;</span>)</a>
+<a class="sourceLine" id="cb15-6" data-line-number="6">)</a>
+<a class="sourceLine" id="cb15-7" data-line-number="7"></a>
+<a class="sourceLine" id="cb15-8" data-line-number="8"><span class="kw">print</span>(effect_hct)</a></code></pre></div>
+</div>
+<div id="complete-decision-framework" class="section level3">
+<h3>2.6 Complete Decision Framework</h3>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb16-1" data-line-number="1">delta_iptw &lt;-<span class="st"> </span>deficiency_hct<span class="op">$</span>estimates[<span class="st">&quot;iptw&quot;</span>]</a>
+<a class="sourceLine" id="cb16-2" data-line-number="2">transfer_penalty &lt;-<span class="st"> </span>bounds_hct<span class="op">$</span>transfer_penalty</a>
+<a class="sourceLine" id="cb16-3" data-line-number="3">minimax_floor &lt;-<span class="st"> </span>bounds_hct<span class="op">$</span>minimax_floor</a>
+<a class="sourceLine" id="cb16-4" data-line-number="4">rmst_diff &lt;-<span class="st"> </span>effect_hct<span class="op">$</span>estimate</a>
+<a class="sourceLine" id="cb16-5" data-line-number="5"></a>
+<a class="sourceLine" id="cb16-6" data-line-number="6"><span class="co"># Decision logic</span></a>
+<a class="sourceLine" id="cb16-7" data-line-number="7"><span class="cf">if</span> (delta_iptw <span class="op">&lt;</span><span class="st"> </span><span class="fl">0.05</span>) {</a>
+<a class="sourceLine" id="cb16-8" data-line-number="8">    evidence_quality &lt;-<span class="st"> &quot;HIGH (approximates RCT)&quot;</span></a>
+<a class="sourceLine" id="cb16-9" data-line-number="9">} <span class="cf">else</span> <span class="cf">if</span> (delta_iptw <span class="op">&lt;</span><span class="st"> </span><span class="fl">0.15</span>) {</a>
+<a class="sourceLine" id="cb16-10" data-line-number="10">    evidence_quality &lt;-<span class="st"> &quot;MODERATE (acceptable with caveats)&quot;</span></a>
+<a class="sourceLine" id="cb16-11" data-line-number="11">} <span class="cf">else</span> {</a>
+<a class="sourceLine" id="cb16-12" data-line-number="12">    evidence_quality &lt;-<span class="st"> &quot;LOW (substantial bias risk)&quot;</span></a>
+<a class="sourceLine" id="cb16-13" data-line-number="13">}</a>
+<a class="sourceLine" id="cb16-14" data-line-number="14"></a>
+<a class="sourceLine" id="cb16-15" data-line-number="15"><span class="co"># Benefit-to-risk ratio</span></a>
+<a class="sourceLine" id="cb16-16" data-line-number="16"><span class="cf">if</span> (<span class="op">!</span><span class="kw">is.na</span>(rmst_diff) <span class="op">&amp;&amp;</span><span class="st"> </span><span class="op">!</span><span class="kw">is.na</span>(transfer_penalty) <span class="op">&amp;&amp;</span><span class="st"> </span>transfer_penalty <span class="op">&gt;</span><span class="st"> </span><span class="dv">0</span>) {</a>
+<a class="sourceLine" id="cb16-17" data-line-number="17">    benefit_to_risk &lt;-<span class="st"> </span><span class="kw">abs</span>(rmst_diff) <span class="op">/</span><span class="st"> </span>transfer_penalty</a>
+<a class="sourceLine" id="cb16-18" data-line-number="18">    recommendation &lt;-<span class="st"> </span><span class="kw">ifelse</span>(benefit_to_risk <span class="op">&gt;</span><span class="st"> </span><span class="dv">2</span>,</a>
+<a class="sourceLine" id="cb16-19" data-line-number="19">        <span class="st">&quot;Recommend treatment with stronger effect&quot;</span>,</a>
+<a class="sourceLine" id="cb16-20" data-line-number="20">        <span class="st">&quot;Evidence inconclusive; consider shared decision-making&quot;</span></a>
+<a class="sourceLine" id="cb16-21" data-line-number="21">    )</a>
+<a class="sourceLine" id="cb16-22" data-line-number="22">} <span class="cf">else</span> {</a>
+<a class="sourceLine" id="cb16-23" data-line-number="23">    benefit_to_risk &lt;-<span class="st"> </span><span class="ot">NA</span></a>
+<a class="sourceLine" id="cb16-24" data-line-number="24">    recommendation &lt;-<span class="st"> &quot;Unable to calculate benefit-to-risk ratio&quot;</span></a>
+<a class="sourceLine" id="cb16-25" data-line-number="25">}</a>
+<a class="sourceLine" id="cb16-26" data-line-number="26"></a>
+<a class="sourceLine" id="cb16-27" data-line-number="27"><span class="kw">cat</span>(<span class="kw">sprintf</span>(</a>
+<a class="sourceLine" id="cb16-28" data-line-number="28">    <span class="st">&quot;</span></a>
+<a class="sourceLine" id="cb16-29" data-line-number="29"><span class="st">## HCT Treatment Decision Report</span></a>
+<a class="sourceLine" id="cb16-30" data-line-number="30"></a>
+<a class="sourceLine" id="cb16-31" data-line-number="31"><span class="st">**RMST Difference (IPTW):** %.2f months (%s favored)</span></a>
+<a class="sourceLine" id="cb16-32" data-line-number="32"><span class="st">**Deficiency:** %.3f</span></a>
+<a class="sourceLine" id="cb16-33" data-line-number="33"><span class="st">**Evidence Quality:** %s</span></a>
+<a class="sourceLine" id="cb16-34" data-line-number="34"><span class="st">**Transfer Penalty:** %.2f months</span></a>
+<a class="sourceLine" id="cb16-35" data-line-number="35"><span class="st">**Minimax Safety Floor:** %.2f months</span></a>
+<a class="sourceLine" id="cb16-36" data-line-number="36"></a>
+<a class="sourceLine" id="cb16-37" data-line-number="37"><span class="st">**Benefit-to-Risk Ratio:** %.1f:1</span></a>
+<a class="sourceLine" id="cb16-38" data-line-number="38"><span class="st">**Recommendation:** %s</span></a>
+<a class="sourceLine" id="cb16-39" data-line-number="39"></a>
+<a class="sourceLine" id="cb16-40" data-line-number="40"><span class="st">### Clinical Translation</span></a>
+<a class="sourceLine" id="cb16-41" data-line-number="41"></a>
+<a class="sourceLine" id="cb16-42" data-line-number="42"><span class="st">The observational evidence suggests %s conditioning provides approximately</span></a>
+<a class="sourceLine" id="cb16-43" data-line-number="43"><span class="st">%.1f additional months of relapse-free survival within the first 2 years.</span></a>
+<a class="sourceLine" id="cb16-44" data-line-number="44"></a>
+<a class="sourceLine" id="cb16-45" data-line-number="45"><span class="st">However, the transfer penalty is %.1f months and the minimax safety floor is %.1f months</span></a>
+<a class="sourceLine" id="cb16-46" data-line-number="46"><span class="st">on the 0--24 month utility scale. Clinicians should weigh this against individual patient factors.</span></a>
+<a class="sourceLine" id="cb16-47" data-line-number="47"><span class="st">&quot;</span>,</a>
+<a class="sourceLine" id="cb16-48" data-line-number="48">    <span class="kw">abs</span>(rmst_diff),</a>
+<a class="sourceLine" id="cb16-49" data-line-number="49">    <span class="kw">ifelse</span>(rmst_diff <span class="op">&gt;</span><span class="st"> </span><span class="dv">0</span>, <span class="st">&quot;Myeloablative&quot;</span>, <span class="st">&quot;Reduced&quot;</span>),</a>
+<a class="sourceLine" id="cb16-50" data-line-number="50">    delta_iptw,</a>
+<a class="sourceLine" id="cb16-51" data-line-number="51">    evidence_quality,</a>
+<a class="sourceLine" id="cb16-52" data-line-number="52">    transfer_penalty,</a>
+<a class="sourceLine" id="cb16-53" data-line-number="53">    minimax_floor,</a>
+<a class="sourceLine" id="cb16-54" data-line-number="54">    benefit_to_risk,</a>
+<a class="sourceLine" id="cb16-55" data-line-number="55">    recommendation,</a>
+<a class="sourceLine" id="cb16-56" data-line-number="56">    <span class="kw">ifelse</span>(rmst_diff <span class="op">&gt;</span><span class="st"> </span><span class="dv">0</span>, <span class="st">&quot;myeloablative&quot;</span>, <span class="st">&quot;reduced-intensity&quot;</span>),</a>
+<a class="sourceLine" id="cb16-57" data-line-number="57">    <span class="kw">abs</span>(rmst_diff),</a>
+<a class="sourceLine" id="cb16-58" data-line-number="58">    transfer_penalty,</a>
+<a class="sourceLine" id="cb16-59" data-line-number="59">    minimax_floor</a>
+<a class="sourceLine" id="cb16-60" data-line-number="60">))</a></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="part-3-comparative-analysis-across-studies" class="section level2">
+<h2>Part 3: Comparative Analysis Across Studies</h2>
+<div id="when-is-observational-evidence-sufficient" class="section level3">
+<h3>3.1 When Is Observational Evidence Sufficient?</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Study</th>
+<th>δ (IPTW)</th>
+<th>Transfer Penalty</th>
+<th>Evidence Quality</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gene Perturbation</td>
+<td>Low (~0.01)</td>
+<td>Very Low</td>
+<td>Excellent</td>
+</tr>
+<tr class="even">
+<td>HCT Outcomes</td>
+<td>Moderate (~0.05-0.15)</td>
+<td>1-4 months</td>
+<td>Acceptable with caveats</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="general-workflow-summary" class="section level3">
+<h3>3.2 General Workflow Summary</h3>
+<pre><code>┌─────────────────────────────────────────────────────────────────┐
+│  SPECIFY: causal_spec() / causal_spec_survival()                │
+│           ↓ Define treatment, outcome, covariates, NC           │
+├─────────────────────────────────────────────────────────────────┤
+│  ESTIMATE: estimate_deficiency()                                │
+│            ↓ Compare unadjusted, IPTW, AIPW, TMLE, etc.        │
+│            ↓ Select method with lowest δ                        │
+├─────────────────────────────────────────────────────────────────┤
+│  DIAGNOSE: nc_diagnostic() + confounding_frontier()             │
+│            ↓ Test whether assumptions are falsified             │
+│            ↓ Map sensitivity to unmeasured confounding          │
+├─────────────────────────────────────────────────────────────────┤
+│  DECIDE: policy_regret_bound() + estimate_effect()              │
+│          ↓ Compute transfer penalty / minimax floor             │
+│          ↓ Report effect with uncertainty qualification         │
+└─────────────────────────────────────────────────────────────────┘</code></pre>
+<hr />
+</div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<ol style="list-style-type: decimal">
+<li><p>Akdemir, D. (2026). Constraints on Causal Inference as Experiment Comparison: A Framework for Identification, Transportability, and Policy Learning. DOI: 10.5281/zenodo.18367347</p></li>
+<li><p>Le Cam, L., &amp; Yang, G. L. (2000). Asymptotics in Statistics: Some Basic Concepts. Springer.</p></li>
+<li><p>VanderWeele, T. J., &amp; Ding, P. (2017). Sensitivity Analysis in Observational Research: Introducing the E-value. Annals of Internal Medicine.</p></li>
+</ol>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
