@@ -1,5 +1,5 @@
 ## ----setup, include = FALSE---------------------------------------------------
-eval_surv <- getRversion() >= "4.0.0" && requireNamespace("survival", quietly = TRUE)
+eval_surv_effect <- getRversion() >= "4.0.0" && requireNamespace("survival", quietly = TRUE)
 
 knitr::opts_chunk$set(
     collapse = TRUE,
@@ -12,6 +12,10 @@ if (!exists("deparse1", envir = baseenv())) {
   deparse1 <- function(expr, collapse = " ", width.cutoff = 500L, ...) {
     paste(deparse(expr, width.cutoff, ...), collapse = collapse)
   }
+}
+
+fmt_num <- function(x, digits = 3) {
+  formatC(x, digits = digits, format = "f")
 }
 
 ## ----load-data-gene-----------------------------------------------------------
@@ -47,6 +51,7 @@ print(deficiency_gene)
 plot(deficiency_gene, type = "bar")
 
 ## ----nc-gene------------------------------------------------------------------
+set.seed(123)
 nc_test <- nc_diagnostic(
     spec_gene,
     method = "iptw",
@@ -73,13 +78,21 @@ effect_gene <- estimate_effect(
 print(effect_gene)
 
 ## ----report-gene, results='asis'----------------------------------------------
+conclusion_gene <- if (nc_test$falsified) {
+    "Residual confounding was detected by the negative control screen. Treat the effect estimate as exploratory."
+} else if (bounds_gene$transfer_penalty < 0.5) {
+    "Adjustment reduced the proxy gap substantially and the negative control did not falsify the analysis, but residual uncertainty remains."
+} else {
+    "Adjustment improved balance, but the remaining proxy gap is still material on the chosen utility scale."
+}
+
 cat(sprintf(
     "
 ## Gene Perturbation Analysis Report
 
 **Treatment Effect (IPTW-adjusted):** %.2f log2 expression units
 **Deficiency (δ):** %.3f
-**Negative Control Test:** %s (p = %.3f)
+**Negative Control Screen:** %s (p = %.3f; delta_NC = %.3f)
 **Transfer Penalty:** %.3f on [0, 10] scale
 **Minimax Safety Floor:** %.3f on [0, 10] scale
 
@@ -87,17 +100,12 @@ cat(sprintf(
 ",
     effect_gene$estimate,
     deficiency_gene$estimates["iptw"],
-    ifelse(nc_test$falsified, "FAILED", "PASSED"),
+    ifelse(nc_test$falsified, "Falsified", "Not falsified"),
     nc_test$p_value,
+    nc_test$delta_nc,
     bounds_gene$transfer_penalty,
     bounds_gene$minimax_floor,
-    ifelse(nc_test$falsified,
-        "Residual confounding detected. Interpret with caution.",
-        ifelse(bounds_gene$transfer_penalty < 0.5,
-            "Strong evidence supporting treatment effect.",
-            "Moderate evidence; consider additional validation."
-        )
-    )
+    conclusion_gene
 ))
 
 ## ----load-data-hct------------------------------------------------------------
@@ -108,120 +116,123 @@ str(hct_outcomes)
 summary(hct_outcomes[, c("age", "kps", "time_to_event")])
 table(hct_outcomes$conditioning_intensity, hct_outcomes$event_status)
 
-## ----spec-hct, eval = eval_surv-----------------------------------------------
-# # Create binary event indicator
-# hct_outcomes$event <- ifelse(hct_outcomes$event_status != "Censored", 1, 0)
-# 
-# spec_hct <- causal_spec_survival(
-#     data = hct_outcomes,
-#     treatment = "conditioning_intensity",
-#     time = "time_to_event",
-#     event = "event",
-#     covariates = c("age", "disease_status", "kps", "donor_type"),
-#     estimand = "RMST",
-#     horizon = 24 # 24-month restricted mean survival time
-# )
-# 
-# print(spec_hct)
+## ----spec-hct-----------------------------------------------------------------
+# Create binary event indicator for death
+hct_outcomes$event_death <- as.integer(as.character(hct_outcomes$event_status) == "Death")
 
-## ----estim-hct, eval = eval_surv----------------------------------------------
-# deficiency_hct <- estimate_deficiency(
-#     spec_hct,
-#     methods = c("unadjusted", "iptw"),
-#     n_boot = 50 # Use more for production
-# )
-# 
-# print(deficiency_hct)
+spec_hct <- causal_spec_survival(
+    data = hct_outcomes,
+    treatment = "conditioning_intensity",
+    time = "time_to_event",
+    event = "event_death",
+    covariates = c("age", "disease_status", "kps", "donor_type"),
+    estimand = "RMST",
+    horizon = 24 # 24-month restricted mean survival time
+)
 
-## ----frontier-hct, fig.height=5, eval = eval_surv-----------------------------
-# frontier <- confounding_frontier(
-#     spec_hct,
-#     alpha_range = c(-2, 2), # Confounding path: U → Treatment
-#     gamma_range = c(-2, 2), # Confounding path: U → Outcome
-#     grid_size = 30
-# )
-# 
-# print(frontier)
-# plot(frontier)
+print(spec_hct)
 
-## ----policy-hct, eval = eval_surv---------------------------------------------
-# # Utility = months of survival (horizon = 24)
-# bounds_hct <- policy_regret_bound(
-#     deficiency_hct,
-#     utility_range = c(0, 24)
-# )
-# 
-# print(bounds_hct)
+## ----estim-hct----------------------------------------------------------------
+deficiency_hct <- estimate_deficiency(
+    spec_hct,
+    methods = c("unadjusted", "iptw"),
+    n_boot = 50 # Use more for production
+)
 
-## ----effect-hct, eval = eval_surv---------------------------------------------
-# # Estimate RMST difference
-# effect_hct <- estimate_effect(
-#     deficiency_hct,
-#     target_method = "iptw",
-#     contrast = c("Myeloablative", "Reduced")
-# )
-# 
-# print(effect_hct)
+print(deficiency_hct)
 
-## ----decision-hct, results='asis', eval = eval_surv---------------------------
-# delta_iptw <- deficiency_hct$estimates["iptw"]
-# transfer_penalty <- bounds_hct$transfer_penalty
-# minimax_floor <- bounds_hct$minimax_floor
-# rmst_diff <- effect_hct$estimate
-# 
-# # Decision logic
-# if (delta_iptw < 0.05) {
-#     evidence_quality <- "HIGH (approximates RCT)"
-# } else if (delta_iptw < 0.15) {
-#     evidence_quality <- "MODERATE (acceptable with caveats)"
-# } else {
-#     evidence_quality <- "LOW (substantial bias risk)"
-# }
-# 
-# # Benefit-to-risk ratio
-# if (!is.na(rmst_diff) && !is.na(transfer_penalty) && transfer_penalty > 0) {
-#     benefit_to_risk <- abs(rmst_diff) / transfer_penalty
-#     recommendation <- ifelse(benefit_to_risk > 2,
-#         "Recommend treatment with stronger effect",
-#         "Evidence inconclusive; consider shared decision-making"
-#     )
-# } else {
-#     benefit_to_risk <- NA
-#     recommendation <- "Unable to calculate benefit-to-risk ratio"
-# }
-# 
-# cat(sprintf(
-#     "
-# ## HCT Treatment Decision Report
-# 
-# **RMST Difference (IPTW):** %.2f months (%s favored)
-# **Deficiency:** %.3f
-# **Evidence Quality:** %s
-# **Transfer Penalty:** %.2f months
-# **Minimax Safety Floor:** %.2f months
-# 
-# **Benefit-to-Risk Ratio:** %.1f:1
-# **Recommendation:** %s
-# 
-# ### Clinical Translation
-# 
-# The observational evidence suggests %s conditioning provides approximately
-# %.1f additional months of relapse-free survival within the first 2 years.
-# 
-# However, the transfer penalty is %.1f months and the minimax safety floor is %.1f months
-# on the 0--24 month utility scale. Clinicians should weigh this against individual patient factors.
-# ",
-#     abs(rmst_diff),
-#     ifelse(rmst_diff > 0, "Myeloablative", "Reduced"),
-#     delta_iptw,
-#     evidence_quality,
-#     transfer_penalty,
-#     minimax_floor,
-#     benefit_to_risk,
-#     recommendation,
-#     ifelse(rmst_diff > 0, "myeloablative", "reduced-intensity"),
-#     abs(rmst_diff),
-#     transfer_penalty,
-#     minimax_floor
-# ))
+## ----frontier-hct, fig.height=5-----------------------------------------------
+frontier <- confounding_frontier(
+    spec_hct,
+    alpha_range = c(-2, 2), # Confounding path: U → Treatment
+    gamma_range = c(-2, 2), # Confounding path: U → Outcome
+    grid_size = 30
+)
+
+print(frontier)
+plot(frontier)
+
+## ----policy-hct---------------------------------------------------------------
+# Utility = months of survival (horizon = 24)
+bounds_hct <- policy_regret_bound(
+    deficiency_hct,
+    utility_range = c(0, 24)
+)
+
+print(bounds_hct)
+
+## ----effect-hct, eval = eval_surv_effect--------------------------------------
+# Estimate RMST difference
+effect_hct <- estimate_effect(
+    deficiency_hct,
+    target_method = "iptw",
+    contrast = c("Myeloablative", "Reduced")
+)
+
+print(effect_hct)
+
+## ----effect-hct-note, results='asis', eval = !eval_surv_effect----------------
+# cat("Effect-estimation chunks are skipped on runtimes without the required survival support. The deficiency, frontier, and regret-bound calculations above still provide the main observational-versus-interventional diagnostics for this example.")
+
+## ----decision-hct, results='asis', eval = eval_surv_effect--------------------
+delta_iptw <- deficiency_hct$estimates["iptw"]
+transfer_penalty <- bounds_hct$transfer_penalty
+minimax_floor <- bounds_hct$minimax_floor
+rmst_diff <- effect_hct$estimate
+
+# Decision logic
+if (transfer_penalty < 1) {
+    evidence_quality <- "LOW residual decision risk"
+} else if (transfer_penalty < 2) {
+    evidence_quality <- "MODERATE residual decision risk"
+} else {
+    evidence_quality <- "HIGH residual decision risk"
+}
+
+# Benefit-to-risk ratio
+if (!is.na(rmst_diff) && !is.na(transfer_penalty) && transfer_penalty > 0) {
+    benefit_to_risk <- abs(rmst_diff) / transfer_penalty
+    recommendation <- ifelse(benefit_to_risk > 2,
+        "The estimated effect exceeds the transfer penalty, but the recommendation should still be qualified by residual confounding risk.",
+        "The estimated effect is not clearly separated from the transfer penalty; avoid strong recommendations from observational evidence alone."
+    )
+} else {
+    benefit_to_risk <- NA
+    recommendation <- "Unable to calculate benefit-to-risk ratio"
+}
+
+cat(sprintf(
+    "
+## HCT Treatment Decision Report
+
+**RMST Difference (IPTW):** %.2f months (%s favored)
+**Deficiency:** %.3f
+**Residual Decision Risk:** %s
+**Transfer Penalty:** %.2f months
+**Minimax Safety Floor:** %.2f months
+
+**Benefit-to-Risk Ratio:** %.1f:1
+**Recommendation:** %s
+
+### Clinical Translation
+
+The observational evidence suggests %s conditioning provides approximately
+%.1f months difference in restricted mean survival within the first 24 months.
+
+However, the transfer penalty is %.1f months and the minimax safety floor is %.1f months
+on the 0--24 month utility scale. This is a decision-relevant amount of residual uncertainty, so clinicians should weigh it against individual patient factors and avoid over-interpreting the observational comparison.
+",
+    abs(rmst_diff),
+    ifelse(rmst_diff > 0, "Myeloablative", "Reduced"),
+    delta_iptw,
+    evidence_quality,
+    transfer_penalty,
+    minimax_floor,
+    benefit_to_risk,
+    recommendation,
+    ifelse(rmst_diff > 0, "myeloablative", "reduced-intensity"),
+    abs(rmst_diff),
+    transfer_penalty,
+    minimax_floor
+))
 

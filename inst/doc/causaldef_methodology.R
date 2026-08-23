@@ -143,27 +143,27 @@ delta_threshold <- acceptable_transfer_penalty / M
 plot(frontier, type = "heatmap", threshold = c(delta_threshold)) 
 
 ## ----survival, eval = eval_surv-----------------------------------------------
-# data("hct_outcomes")
-# 
-# # Event: Relapse (1) vs Censored (0)
-# hct_outcomes$relapse <- ifelse(hct_outcomes$event_status == "Relapse", 1, 0)
-# 
-# spec_surv <- causal_spec_survival(
-#   data = hct_outcomes,
-#   treatment = "conditioning_intensity",
-#   time = "time_to_event",
-#   event = "relapse",
-#   covariates = c("age", "disease_status", "kps"),
-#   estimand = "RMST",
-#   horizon = 24
-# )
-# 
-# # Estimate deficiency (Distance between Obs and Target Survival Expts)
-# surv_results <- estimate_deficiency(spec_surv, methods = c("unadjusted", "iptw"))
-# 
-# # Estimate Effect (RMST Difference + Survival Curves)
-# surv_effect <- estimate_effect(surv_results, target_method = "iptw")
-# 
-# print(surv_effect)
-# plot(surv_effect)
+data("hct_outcomes")
+
+# Event: death (1) vs no death by the observed follow-up time (0)
+hct_outcomes$event_death <- as.integer(as.character(hct_outcomes$event_status) == "Death")
+
+spec_surv <- causal_spec_survival(
+  data = hct_outcomes,
+  treatment = "conditioning_intensity",
+  time = "time_to_event",
+  event = "event_death",
+  covariates = c("age", "disease_status", "kps", "donor_type"),
+  estimand = "RMST",
+  horizon = 24
+)
+
+# Estimate deficiency (Distance between Obs and Target Survival Expts)
+surv_results <- estimate_deficiency(spec_surv, methods = c("unadjusted", "iptw"))
+
+# Estimate Effect (RMST Difference + Survival Curves)
+surv_effect <- estimate_effect(surv_results, target_method = "iptw")
+
+print(surv_effect)
+plot(surv_effect)
 

@@ -66,6 +66,7 @@ print(results)
 plot(results, type = "bar")
 
 ## ----diagnosis----------------------------------------------------------------
+set.seed(123)
 nc_test <- nc_diagnostic(spec, method = "iptw")
 print(nc_test)
 

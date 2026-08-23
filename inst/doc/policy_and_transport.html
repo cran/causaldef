@@ -14,89 +14,103 @@
 
 <title>Transportability and Policy Learning</title>
 
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
 
 <style type="text/css">
-  code{white-space: pre-wrap;}
-  span.smallcaps{font-variant: small-caps;}
-  span.underline{text-decoration: underline;}
-  div.column{display: inline-block; vertical-align: top; width: 50%;}
-  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-  ul.task-list{list-style: none;}
-    </style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
 
 
 
 <style type="text/css">
-  code {
-    white-space: pre;
-  }
-  .sourceCode {
-    overflow: visible;
-  }
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
 </style>
 <style type="text/css" data-origin="pandoc">
-a.sourceLine { display: inline-block; line-height: 1.25; }
-a.sourceLine { pointer-events: none; color: inherit; text-decoration: inherit; }
-a.sourceLine:empty { height: 1.2em; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
-code.sourceCode { white-space: pre; position: relative; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
 div.sourceCode { margin: 1em 0; }
 pre.sourceCode { margin: 0; }
 @media screen {
 div.sourceCode { overflow: auto; }
 }
 @media print {
-code.sourceCode { white-space: pre-wrap; }
-a.sourceLine { text-indent: -1em; padding-left: 1em; }
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
 }
-pre.numberSource a.sourceLine
-  { position: relative; left: -4em; }
-pre.numberSource a.sourceLine::before
-  { content: attr(data-line-number);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; pointer-events: all; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-    color: #aaaaaa;
-  }
-pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
 div.sourceCode
-  {  }
+{ }
 @media screen {
-a.sourceLine::before { text-decoration: underline; }
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-code span.at { color: #7d9029; } /* Attribute */
-code span.bn { color: #40a070; } /* BaseN */
-code span.bu { } /* BuiltIn */
-code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-code span.ch { color: #4070a0; } /* Char */
-code span.cn { color: #880000; } /* Constant */
-code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-code span.dt { color: #902000; } /* DataType */
-code span.dv { color: #40a070; } /* DecVal */
-code span.er { color: #ff0000; font-weight: bold; } /* Error */
-code span.ex { } /* Extension */
-code span.fl { color: #40a070; } /* Float */
-code span.fu { color: #06287e; } /* Function */
-code span.im { } /* Import */
-code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-code span.op { color: #666666; } /* Operator */
-code span.ot { color: #007020; } /* Other */
-code span.pp { color: #bc7a00; } /* Preprocessor */
-code span.sc { color: #4070a0; } /* SpecialChar */
-code span.ss { color: #bb6688; } /* SpecialString */
-code span.st { color: #4070a0; } /* String */
-code span.va { color: #19177c; } /* Variable */
-code span.vs { color: #4070a0; } /* VerbatimString */
-code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
 </style>
 <script>
 // apply pandoc div.sourceCode style to pre.sourceCode instead
@@ -326,186 +340,227 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 
 
-<p>This vignette demonstrates two advanced applications of the <strong>causaldef</strong> framework: 1. <strong>Transportability</strong>: Generalizing experimental results to a new target population. 2. <strong>Policy Learning Bounds</strong>: Quantifying the limits of decision-making under confounding.</p>
-<p>We utilize classical datasets (<strong>Lalonde NSW</strong> and <strong>Right Heart Catheterization</strong>) to illustrate these concepts.</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb1-1" data-line-number="1"><span class="kw">library</span>(causaldef)</a>
-<a class="sourceLine" id="cb1-2" data-line-number="2"><span class="kw">library</span>(stats)</a>
-<a class="sourceLine" id="cb1-3" data-line-number="3"></a>
-<a class="sourceLine" id="cb1-4" data-line-number="4"><span class="co"># Helper for plot resizing</span></a>
-<a class="sourceLine" id="cb1-5" data-line-number="5"><span class="cf">if</span> (<span class="op">!</span><span class="kw">exists</span>(<span class="st">&quot;deparse1&quot;</span>, <span class="dt">envir =</span> <span class="kw">baseenv</span>())) {</a>
-<a class="sourceLine" id="cb1-6" data-line-number="6">  deparse1 &lt;-<span class="st"> </span><span class="cf">function</span>(expr, <span class="dt">collapse =</span> <span class="st">&quot; &quot;</span>, <span class="dt">width.cutoff =</span> 500L, ...) {</a>
-<a class="sourceLine" id="cb1-7" data-line-number="7">    <span class="kw">paste</span>(<span class="kw">deparse</span>(expr, width.cutoff, ...), <span class="dt">collapse =</span> collapse)</a>
-<a class="sourceLine" id="cb1-8" data-line-number="8">  }</a>
-<a class="sourceLine" id="cb1-9" data-line-number="9">}</a></code></pre></div>
+<p>This vignette demonstrates two advanced applications of the
+<strong>causaldef</strong> framework: 1.
+<strong>Transportability</strong>: Generalizing experimental results to
+a new target population. 2. <strong>Policy Learning Bounds</strong>:
+Quantifying the limits of decision-making under confounding.</p>
+<p>We utilize classical datasets (<strong>Lalonde NSW</strong> and
+<strong>Right Heart Catheterization</strong>) to illustrate these
+concepts.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(causaldef)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(stats)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># Helper for plot resizing</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">exists</span>(<span class="st">&quot;deparse1&quot;</span>, <span class="at">envir =</span> <span class="fu">baseenv</span>())) {</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  deparse1 <span class="ot">&lt;-</span> <span class="cf">function</span>(expr, <span class="at">collapse =</span> <span class="st">&quot; &quot;</span>, <span class="at">width.cutoff =</span> <span class="dv">500</span><span class="dt">L</span>, ...) {</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    <span class="fu">paste</span>(<span class="fu">deparse</span>(expr, width.cutoff, ...), <span class="at">collapse =</span> collapse)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  }</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>}</span></code></pre></div>
 <div id="transportability-lalondes-job-training" class="section level2">
 <h2>1. Transportability: Lalonde’s Job Training</h2>
-<p>A common challenge in causal inference is <strong>external validity</strong>: Can we apply the results of a Randomized Controlled Trial (RCT) to a diferent target population?</p>
-<p>We use the Lalonde dataset to simulate a transportability problem. * <strong>Source Population (<span class="math inline">\(S=1\)</span>)</strong>: The NSW experimental participants (typically disjoint from the general population). * <strong>Target Population (<span class="math inline">\(S=0\)</span>)</strong>: The CPS comparison group (representative of the broader population).</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb2-1" data-line-number="1"><span class="kw">data</span>(<span class="st">&quot;nsw_benchmark&quot;</span>)</a>
-<a class="sourceLine" id="cb2-2" data-line-number="2"></a>
-<a class="sourceLine" id="cb2-3" data-line-number="3"><span class="co"># Define Source: Experimental Sample</span></a>
-<a class="sourceLine" id="cb2-4" data-line-number="4">source_data &lt;-<span class="st"> </span><span class="kw">subset</span>(nsw_benchmark, sample_id <span class="op">%in%</span><span class="st"> </span><span class="kw">c</span>(<span class="st">&quot;nsw_treated&quot;</span>, <span class="st">&quot;nsw_control&quot;</span>))</a>
-<a class="sourceLine" id="cb2-5" data-line-number="5"></a>
-<a class="sourceLine" id="cb2-6" data-line-number="6"><span class="co"># Define Target: CPS Control Group (Broader population)</span></a>
-<a class="sourceLine" id="cb2-7" data-line-number="7">target_data &lt;-<span class="st"> </span><span class="kw">subset</span>(nsw_benchmark, sample_id <span class="op">==</span><span class="st"> &quot;cps_control&quot;</span>)</a>
-<a class="sourceLine" id="cb2-8" data-line-number="8"></a>
-<a class="sourceLine" id="cb2-9" data-line-number="9"><span class="co"># Covariates available for transport</span></a>
-<a class="sourceLine" id="cb2-10" data-line-number="10">transport_vars &lt;-<span class="st"> </span><span class="kw">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;education&quot;</span>, <span class="st">&quot;black&quot;</span>, <span class="st">&quot;hispanic&quot;</span>, <span class="st">&quot;married&quot;</span>, <span class="st">&quot;nodegree&quot;</span>, <span class="st">&quot;re74&quot;</span>, <span class="st">&quot;re75&quot;</span>)</a>
-<a class="sourceLine" id="cb2-11" data-line-number="11"></a>
-<a class="sourceLine" id="cb2-12" data-line-number="12"><span class="co"># Comparison of demographics</span></a>
-<a class="sourceLine" id="cb2-13" data-line-number="13"><span class="kw">print</span>(<span class="kw">summary</span>(source_data[, <span class="kw">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;education&quot;</span>, <span class="st">&quot;re74&quot;</span>)]))</a>
-<a class="sourceLine" id="cb2-14" data-line-number="14"><span class="co">#&gt;       age          education         re74        </span></a>
-<a class="sourceLine" id="cb2-15" data-line-number="15"><span class="co">#&gt;  Min.   :17.00   Min.   : 3.0   Min.   :    0.0  </span></a>
-<a class="sourceLine" id="cb2-16" data-line-number="16"><span class="co">#&gt;  1st Qu.:20.00   1st Qu.: 9.0   1st Qu.:    0.0  </span></a>
-<a class="sourceLine" id="cb2-17" data-line-number="17"><span class="co">#&gt;  Median :24.00   Median :10.0   Median :    0.0  </span></a>
-<a class="sourceLine" id="cb2-18" data-line-number="18"><span class="co">#&gt;  Mean   :25.37   Mean   :10.2   Mean   : 2102.3  </span></a>
-<a class="sourceLine" id="cb2-19" data-line-number="19"><span class="co">#&gt;  3rd Qu.:28.00   3rd Qu.:11.0   3rd Qu.:  824.4  </span></a>
-<a class="sourceLine" id="cb2-20" data-line-number="20"><span class="co">#&gt;  Max.   :55.00   Max.   :16.0   Max.   :39570.7</span></a>
-<a class="sourceLine" id="cb2-21" data-line-number="21"><span class="kw">print</span>(<span class="kw">summary</span>(target_data[, <span class="kw">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;education&quot;</span>, <span class="st">&quot;re74&quot;</span>)]))</a>
-<a class="sourceLine" id="cb2-22" data-line-number="22"><span class="co">#&gt;       age          education          re74      </span></a>
-<a class="sourceLine" id="cb2-23" data-line-number="23"><span class="co">#&gt;  Min.   :16.00   Min.   : 0.00   Min.   :    0  </span></a>
-<a class="sourceLine" id="cb2-24" data-line-number="24"><span class="co">#&gt;  1st Qu.:24.00   1st Qu.:11.00   1st Qu.: 4403  </span></a>
-<a class="sourceLine" id="cb2-25" data-line-number="25"><span class="co">#&gt;  Median :31.00   Median :12.00   Median :15124  </span></a>
-<a class="sourceLine" id="cb2-26" data-line-number="26"><span class="co">#&gt;  Mean   :33.23   Mean   :12.03   Mean   :14017  </span></a>
-<a class="sourceLine" id="cb2-27" data-line-number="27"><span class="co">#&gt;  3rd Qu.:42.00   3rd Qu.:13.00   3rd Qu.:23584  </span></a>
-<a class="sourceLine" id="cb2-28" data-line-number="28"><span class="co">#&gt;  Max.   :55.00   Max.   :18.00   Max.   :25862</span></a></code></pre></div>
-<p>The target population (CPS) is significantly wealthier (<code>re74</code> mean is much higher) and slightly older. We want to know: <em>What would be the effect of job training if applied to the CPS population?</em></p>
+<p>A common challenge in causal inference is <strong>external
+validity</strong>: Can we apply the results of a Randomized Controlled
+Trial (RCT) to a diferent target population?</p>
+<p>We use the Lalonde dataset to simulate a transportability problem. *
+<strong>Source Population (<span class="math inline">\(S=1\)</span>)</strong>: The NSW experimental
+participants (typically disjoint from the general population). *
+<strong>Target Population (<span class="math inline">\(S=0\)</span>)</strong>: The CPS comparison group
+(representative of the broader population).</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;nsw_benchmark&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co"># Define Source: Experimental Sample</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>source_data <span class="ot">&lt;-</span> <span class="fu">subset</span>(nsw_benchmark, sample_id <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;nsw_treated&quot;</span>, <span class="st">&quot;nsw_control&quot;</span>))</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co"># Define Target: CPS Control Group (Broader population)</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>target_data <span class="ot">&lt;-</span> <span class="fu">subset</span>(nsw_benchmark, sample_id <span class="sc">==</span> <span class="st">&quot;cps_control&quot;</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co"># Covariates available for transport</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>transport_vars <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;education&quot;</span>, <span class="st">&quot;black&quot;</span>, <span class="st">&quot;hispanic&quot;</span>, <span class="st">&quot;married&quot;</span>, <span class="st">&quot;nodegree&quot;</span>, <span class="st">&quot;re74&quot;</span>, <span class="st">&quot;re75&quot;</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co"># Comparison of demographics</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(source_data[, <span class="fu">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;education&quot;</span>, <span class="st">&quot;re74&quot;</span>)]))</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt;       age          education         re74        </span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt;  Min.   :17.00   Min.   : 3.0   Min.   :    0.0  </span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt;  1st Qu.:20.00   1st Qu.: 9.0   1st Qu.:    0.0  </span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt;  Median :24.00   Median :10.0   Median :    0.0  </span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt;  Mean   :25.37   Mean   :10.2   Mean   : 2102.3  </span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt;  3rd Qu.:28.00   3rd Qu.:11.0   3rd Qu.:  824.4  </span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a><span class="co">#&gt;  Max.   :55.00   Max.   :16.0   Max.   :39570.7</span></span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(target_data[, <span class="fu">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;education&quot;</span>, <span class="st">&quot;re74&quot;</span>)]))</span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a><span class="co">#&gt;       age          education          re74      </span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a><span class="co">#&gt;  Min.   :16.00   Min.   : 0.00   Min.   :    0  </span></span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a><span class="co">#&gt;  1st Qu.:24.00   1st Qu.:11.00   1st Qu.: 4403  </span></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co">#&gt;  Median :31.00   Median :12.00   Median :15124  </span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a><span class="co">#&gt;  Mean   :33.23   Mean   :12.03   Mean   :14017  </span></span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a><span class="co">#&gt;  3rd Qu.:42.00   3rd Qu.:13.00   3rd Qu.:23584  </span></span>
+<span id="cb2-28"><a href="#cb2-28" tabindex="-1"></a><span class="co">#&gt;  Max.   :55.00   Max.   :18.00   Max.   :25862</span></span></code></pre></div>
+<p>The target population (CPS) is significantly wealthier
+(<code>re74</code> mean is much higher) and slightly older. We want to
+know: <em>What would be the effect of job training if applied to the CPS
+population?</em></p>
 <div id="transport-deficiency" class="section level3">
 <h3>Transport Deficiency</h3>
-<p>We calculate the <strong>Transport Deficiency</strong> <span class="math inline">\(\delta(E_S, E_T)\)</span>. This measures how much information is lost due to the distributional shift between Source and Target.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb3-1" data-line-number="1"><span class="co"># Create causal specification for the SOURCE</span></a>
-<a class="sourceLine" id="cb3-2" data-line-number="2">source_spec &lt;-<span class="st"> </span><span class="kw">causal_spec</span>(</a>
-<a class="sourceLine" id="cb3-3" data-line-number="3">  <span class="dt">data =</span> source_data,</a>
-<a class="sourceLine" id="cb3-4" data-line-number="4">  <span class="dt">treatment =</span> <span class="st">&quot;treat&quot;</span>,</a>
-<a class="sourceLine" id="cb3-5" data-line-number="5">  <span class="dt">outcome =</span> <span class="st">&quot;re78&quot;</span>,</a>
-<a class="sourceLine" id="cb3-6" data-line-number="6">  <span class="dt">covariates =</span> transport_vars</a>
-<a class="sourceLine" id="cb3-7" data-line-number="7">)</a>
-<a class="sourceLine" id="cb3-8" data-line-number="8"><span class="co">#&gt; ✔ Created causal specification: n=445, 8 covariate(s)</span></a>
-<a class="sourceLine" id="cb3-9" data-line-number="9"></a>
-<a class="sourceLine" id="cb3-10" data-line-number="10"><span class="co"># Compute Transport Deficiency</span></a>
-<a class="sourceLine" id="cb3-11" data-line-number="11">trans_def &lt;-<span class="st"> </span><span class="kw">transport_deficiency</span>(</a>
-<a class="sourceLine" id="cb3-12" data-line-number="12">  source_spec,</a>
-<a class="sourceLine" id="cb3-13" data-line-number="13">  <span class="dt">target_data =</span> target_data,</a>
-<a class="sourceLine" id="cb3-14" data-line-number="14">  <span class="dt">transport_vars =</span> transport_vars,</a>
-<a class="sourceLine" id="cb3-15" data-line-number="15">  <span class="dt">method =</span> <span class="st">&quot;iptw&quot;</span>,</a>
-<a class="sourceLine" id="cb3-16" data-line-number="16">  <span class="dt">n_boot =</span> <span class="dv">50</span> <span class="co"># Low for vignette speed</span></a>
-<a class="sourceLine" id="cb3-17" data-line-number="17">)</a>
-<a class="sourceLine" id="cb3-18" data-line-number="18"><span class="co">#&gt; ✖ Transport proxy: 0.995 (ESS: 13.3%)</span></a>
-<a class="sourceLine" id="cb3-19" data-line-number="19"><span class="co">#&gt; ℹ Severe distribution shift; transport may be unreliable</span></a>
-<a class="sourceLine" id="cb3-20" data-line-number="20"></a>
-<a class="sourceLine" id="cb3-21" data-line-number="21"><span class="kw">print</span>(trans_def)</a>
-<a class="sourceLine" id="cb3-22" data-line-number="22"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb3-23" data-line-number="23"><span class="co">#&gt; ── Transport Diagnostic Analysis ───────────────────────────────────────────────</span></a>
-<a class="sourceLine" id="cb3-24" data-line-number="24"><span class="co">#&gt; Method: &quot;iptw&quot;</span></a>
-<a class="sourceLine" id="cb3-25" data-line-number="25"><span class="co">#&gt; Source n: 445 | Target n: 15992</span></a>
-<a class="sourceLine" id="cb3-26" data-line-number="26"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb3-27" data-line-number="27"><span class="co">#&gt; ── Transport Diagnostic ──</span></a>
-<a class="sourceLine" id="cb3-28" data-line-number="28"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb3-29" data-line-number="29"><span class="co">#&gt;   transport proxy:       0.9954</span></a>
-<a class="sourceLine" id="cb3-30" data-line-number="30"><span class="co">#&gt;   Standard error:        0.0250</span></a>
-<a class="sourceLine" id="cb3-31" data-line-number="31"><span class="co">#&gt;   95% CI:               [1.1735, 1.2776]</span></a>
-<a class="sourceLine" id="cb3-32" data-line-number="32"><span class="co">#&gt;   Effective sample size: 59.0 (13.3% of source)</span></a>
-<a class="sourceLine" id="cb3-33" data-line-number="33"><span class="co">#&gt;   Note: this is a heuristic transport-risk proxy, not an exact transport deficiency.</span></a>
-<a class="sourceLine" id="cb3-34" data-line-number="34"><span class="co">#&gt; ── Covariate Shift ──</span></a>
-<a class="sourceLine" id="cb3-35" data-line-number="35"><span class="co">#&gt;            variable shift_metric severity</span></a>
-<a class="sourceLine" id="cb3-36" data-line-number="36"><span class="co">#&gt; age             age   0.84595761   severe</span></a>
-<a class="sourceLine" id="cb3-37" data-line-number="37"><span class="co">#&gt; education education   0.76555133   severe</span></a>
-<a class="sourceLine" id="cb3-38" data-line-number="38"><span class="co">#&gt; black         black   2.36239417   severe</span></a>
-<a class="sourceLine" id="cb3-39" data-line-number="39"><span class="co">#&gt; hispanic   hispanic   0.05755963      low</span></a>
-<a class="sourceLine" id="cb3-40" data-line-number="40"><span class="co">#&gt; married     married   1.30665468   severe</span></a>
-<a class="sourceLine" id="cb3-41" data-line-number="41"><span class="co">#&gt; nodegree   nodegree   1.11659926   severe</span></a>
-<a class="sourceLine" id="cb3-42" data-line-number="42"><span class="co">#&gt; re74           re74   1.53592792   severe</span></a>
-<a class="sourceLine" id="cb3-43" data-line-number="43"><span class="co">#&gt; re75           re75   1.77276154   severe</span></a>
-<a class="sourceLine" id="cb3-44" data-line-number="44"><span class="co">#&gt; ── Effect Estimates ──</span></a>
-<a class="sourceLine" id="cb3-45" data-line-number="45"><span class="co">#&gt;   ATE (source):     1676.3426</span></a>
-<a class="sourceLine" id="cb3-46" data-line-number="46"><span class="co">#&gt;   ATE (transport):  778.8984</span></a>
-<a class="sourceLine" id="cb3-47" data-line-number="47"><span class="kw">plot</span>(trans_def, <span class="dt">type =</span> <span class="st">&quot;shift&quot;</span>)</a></code></pre></div>
-<p><img src="data:image/png;base64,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" /><!-- --></p>
-<p><strong>Interpretation</strong>: * <strong>Covariate Shift</strong>: The plot shows which variables differ most (likely <code>re74</code> and <code>re75</code>). * <strong>Transported ATE</strong>: The estimated effect in the target population. * <strong>Deficiency</strong>: A low delta implies we can reliably transport the result. A high delta warns that the populations are too distinct (lack of overlap or extreme weights).</p>
+<p>We calculate the <strong>Transport Deficiency</strong> <span class="math inline">\(\delta(E_S, E_T)\)</span>. This measures how much
+information is lost due to the distributional shift between Source and
+Target.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># Create causal specification for the SOURCE</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>source_spec <span class="ot">&lt;-</span> <span class="fu">causal_spec</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">data =</span> source_data,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">treatment =</span> <span class="st">&quot;treat&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;re78&quot;</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">covariates =</span> transport_vars</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; ✔ Created causal specification: n=445, 8 covariate(s)</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co"># Compute Transport Deficiency</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a>trans_def <span class="ot">&lt;-</span> <span class="fu">transport_deficiency</span>(</span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a>  source_spec,</span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a>  <span class="at">target_data =</span> target_data,</span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a>  <span class="at">transport_vars =</span> transport_vars,</span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;iptw&quot;</span>,</span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a>  <span class="at">n_boot =</span> <span class="dv">50</span> <span class="co"># Low for vignette speed</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a>)</span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; ✖ Transport proxy: 0.995 (ESS: 13.3%)</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; ℹ Severe distribution shift; transport may be unreliable</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" tabindex="-1"></a><span class="fu">print</span>(trans_def)</span>
+<span id="cb3-22"><a href="#cb3-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-23"><a href="#cb3-23" tabindex="-1"></a><span class="co">#&gt; ── Transport Diagnostic Analysis ───────────────────────────────────────────────</span></span>
+<span id="cb3-24"><a href="#cb3-24" tabindex="-1"></a><span class="co">#&gt; Method: &quot;iptw&quot;</span></span>
+<span id="cb3-25"><a href="#cb3-25" tabindex="-1"></a><span class="co">#&gt; Source n: 445 | Target n: 15992</span></span>
+<span id="cb3-26"><a href="#cb3-26" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-27"><a href="#cb3-27" tabindex="-1"></a><span class="co">#&gt; ── Transport Diagnostic ──</span></span>
+<span id="cb3-28"><a href="#cb3-28" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-29"><a href="#cb3-29" tabindex="-1"></a><span class="co">#&gt;   transport proxy:       0.9954</span></span>
+<span id="cb3-30"><a href="#cb3-30" tabindex="-1"></a><span class="co">#&gt;   Standard error:        0.0250</span></span>
+<span id="cb3-31"><a href="#cb3-31" tabindex="-1"></a><span class="co">#&gt;   95% CI:               [1.1735, 1.2776]</span></span>
+<span id="cb3-32"><a href="#cb3-32" tabindex="-1"></a><span class="co">#&gt;   Effective sample size: 59.0 (13.3% of source)</span></span>
+<span id="cb3-33"><a href="#cb3-33" tabindex="-1"></a><span class="co">#&gt;   Note: this is a heuristic transport-risk proxy, not an exact transport deficiency.</span></span>
+<span id="cb3-34"><a href="#cb3-34" tabindex="-1"></a><span class="co">#&gt; ── Covariate Shift ──</span></span>
+<span id="cb3-35"><a href="#cb3-35" tabindex="-1"></a><span class="co">#&gt;            variable shift_metric severity</span></span>
+<span id="cb3-36"><a href="#cb3-36" tabindex="-1"></a><span class="co">#&gt; age             age   0.84595761   severe</span></span>
+<span id="cb3-37"><a href="#cb3-37" tabindex="-1"></a><span class="co">#&gt; education education   0.76555133   severe</span></span>
+<span id="cb3-38"><a href="#cb3-38" tabindex="-1"></a><span class="co">#&gt; black         black   2.36239417   severe</span></span>
+<span id="cb3-39"><a href="#cb3-39" tabindex="-1"></a><span class="co">#&gt; hispanic   hispanic   0.05755963      low</span></span>
+<span id="cb3-40"><a href="#cb3-40" tabindex="-1"></a><span class="co">#&gt; married     married   1.30665468   severe</span></span>
+<span id="cb3-41"><a href="#cb3-41" tabindex="-1"></a><span class="co">#&gt; nodegree   nodegree   1.11659926   severe</span></span>
+<span id="cb3-42"><a href="#cb3-42" tabindex="-1"></a><span class="co">#&gt; re74           re74   1.53592792   severe</span></span>
+<span id="cb3-43"><a href="#cb3-43" tabindex="-1"></a><span class="co">#&gt; re75           re75   1.77276154   severe</span></span>
+<span id="cb3-44"><a href="#cb3-44" tabindex="-1"></a><span class="co">#&gt; ── Effect Estimates ──</span></span>
+<span id="cb3-45"><a href="#cb3-45" tabindex="-1"></a><span class="co">#&gt;   ATE (source):     1676.3426</span></span>
+<span id="cb3-46"><a href="#cb3-46" tabindex="-1"></a><span class="co">#&gt;   ATE (transport):  778.8984</span></span>
+<span id="cb3-47"><a href="#cb3-47" tabindex="-1"></a><span class="fu">plot</span>(trans_def, <span class="at">type =</span> <span class="st">&quot;shift&quot;</span>)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p><strong>Interpretation</strong>: * <strong>Covariate Shift</strong>:
+The plot shows which variables differ most (likely <code>re74</code> and
+<code>re75</code>). * <strong>Transported ATE</strong>: The estimated
+effect in the target population. * <strong>Deficiency</strong>: A low
+delta implies we can reliably transport the result. A high delta warns
+that the populations are too distinct (lack of overlap or extreme
+weights).</p>
 <hr />
 </div>
 </div>
 <div id="policy-learning-bounds-rhc" class="section level2">
 <h2>2. Policy Learning Bounds: RHC</h2>
-<p>In <strong>Policy Learning</strong>, we seek an optimal treatment rule <span class="math inline">\(\pi(X)\)</span> to maximize utility. However, with observational data, our estimate of a policy’s value is biased by confounding.</p>
-<p>We use the <strong>Right Heart Catheterization (RHC)</strong> dataset to evaluate a risk-based policy. * <strong>Decision</strong>: Treat with RHC? * <strong>Outcome</strong>: 30-day Mortality (lower is better). * <strong>Policy</strong>: “Treat only high-risk patients” (e.g., APACHE score &gt; 50).</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb4-1" data-line-number="1"><span class="kw">data</span>(<span class="st">&quot;rhc&quot;</span>)</a>
-<a class="sourceLine" id="cb4-2" data-line-number="2"></a>
-<a class="sourceLine" id="cb4-3" data-line-number="3"><span class="co"># Preprocessing</span></a>
-<a class="sourceLine" id="cb4-4" data-line-number="4"><span class="cf">if</span> (<span class="kw">is.factor</span>(rhc<span class="op">$</span>swang1)) rhc<span class="op">$</span>treat &lt;-<span class="st"> </span><span class="kw">as.numeric</span>(rhc<span class="op">$</span>swang1) <span class="op">-</span><span class="st"> </span><span class="dv">1</span> <span class="cf">else</span> rhc<span class="op">$</span>treat &lt;-<span class="st"> </span>rhc<span class="op">$</span>swang1</a>
-<a class="sourceLine" id="cb4-5" data-line-number="5"><span class="cf">if</span> (<span class="kw">is.factor</span>(rhc<span class="op">$</span>dth30)) rhc<span class="op">$</span>outcome &lt;-<span class="st"> </span><span class="kw">as.numeric</span>(rhc<span class="op">$</span>dth30) <span class="op">-</span><span class="st"> </span><span class="dv">1</span> <span class="cf">else</span> rhc<span class="op">$</span>outcome &lt;-<span class="st"> </span>rhc<span class="op">$</span>dth30</a>
-<a class="sourceLine" id="cb4-6" data-line-number="6"></a>
-<a class="sourceLine" id="cb4-7" data-line-number="7"><span class="co"># Variables for adjustment</span></a>
-<a class="sourceLine" id="cb4-8" data-line-number="8">covariates &lt;-<span class="st"> </span><span class="kw">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;sex&quot;</span>, <span class="st">&quot;race&quot;</span>, <span class="st">&quot;aps1&quot;</span>, <span class="st">&quot;cat1&quot;</span>) </a>
-<a class="sourceLine" id="cb4-9" data-line-number="9"></a>
-<a class="sourceLine" id="cb4-10" data-line-number="10">spec_rhc &lt;-<span class="st"> </span><span class="kw">causal_spec</span>(</a>
-<a class="sourceLine" id="cb4-11" data-line-number="11">  <span class="dt">data =</span> rhc,</a>
-<a class="sourceLine" id="cb4-12" data-line-number="12">  <span class="dt">treatment =</span> <span class="st">&quot;treat&quot;</span>,</a>
-<a class="sourceLine" id="cb4-13" data-line-number="13">  <span class="dt">outcome =</span> <span class="st">&quot;outcome&quot;</span>,</a>
-<a class="sourceLine" id="cb4-14" data-line-number="14">  <span class="dt">covariates =</span> covariates</a>
-<a class="sourceLine" id="cb4-15" data-line-number="15">)</a>
-<a class="sourceLine" id="cb4-16" data-line-number="16"><span class="co">#&gt; ✔ Created causal specification: n=5735, 5 covariate(s)</span></a></code></pre></div>
+<p>In <strong>Policy Learning</strong>, we seek an optimal treatment
+rule <span class="math inline">\(\pi(X)\)</span> to maximize utility.
+However, with observational data, our estimate of a policy’s value is
+biased by confounding.</p>
+<p>We use the <strong>Right Heart Catheterization (RHC)</strong> dataset
+to evaluate a risk-based policy. * <strong>Decision</strong>: Treat with
+RHC? * <strong>Outcome</strong>: 30-day Mortality (lower is better). *
+<strong>Policy</strong>: “Treat only high-risk patients” (e.g., APACHE
+score &gt; 50).</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;rhc&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co"># Preprocessing</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">is.factor</span>(rhc<span class="sc">$</span>swang1)) rhc<span class="sc">$</span>treat <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(rhc<span class="sc">$</span>swang1) <span class="sc">-</span> <span class="dv">1</span> <span class="cf">else</span> rhc<span class="sc">$</span>treat <span class="ot">&lt;-</span> rhc<span class="sc">$</span>swang1</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="cf">if</span> (<span class="fu">is.factor</span>(rhc<span class="sc">$</span>dth30)) rhc<span class="sc">$</span>outcome <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(rhc<span class="sc">$</span>dth30) <span class="sc">-</span> <span class="dv">1</span> <span class="cf">else</span> rhc<span class="sc">$</span>outcome <span class="ot">&lt;-</span> rhc<span class="sc">$</span>dth30</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co"># Variables for adjustment</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a>covariates <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;age&quot;</span>, <span class="st">&quot;sex&quot;</span>, <span class="st">&quot;race&quot;</span>, <span class="st">&quot;aps1&quot;</span>, <span class="st">&quot;cat1&quot;</span>) </span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a>spec_rhc <span class="ot">&lt;-</span> <span class="fu">causal_spec</span>(</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a>  <span class="at">data =</span> rhc,</span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a>  <span class="at">treatment =</span> <span class="st">&quot;treat&quot;</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;outcome&quot;</span>,</span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a>  <span class="at">covariates =</span> covariates</span>
+<span id="cb4-15"><a href="#cb4-15" tabindex="-1"></a>)</span>
+<span id="cb4-16"><a href="#cb4-16" tabindex="-1"></a><span class="co">#&gt; ✔ Created causal specification: n=5735, 5 covariate(s)</span></span></code></pre></div>
 <div id="policy-evaluation" class="section level3">
 <h3>Policy Evaluation</h3>
-<p>We compare two policies: 1. <strong>Treat All</strong>: Everyone gets RHC. 2. <strong>Risk-Based</strong>: Treat only if APACHE III score (<code>aps1</code>) &gt; 50.</p>
-<p>We estimate the <em>observational</em> value of these policies using IPW.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb5-1" data-line-number="1"><span class="co"># Estimate propensity scores for adjustment</span></a>
-<a class="sourceLine" id="cb5-2" data-line-number="2">ps_model &lt;-<span class="st"> </span><span class="kw">glm</span>(treat <span class="op">~</span><span class="st"> </span>age <span class="op">+</span><span class="st"> </span>sex <span class="op">+</span><span class="st"> </span>race <span class="op">+</span><span class="st"> </span>aps1 <span class="op">+</span><span class="st"> </span>cat1, <span class="dt">data =</span> rhc, <span class="dt">family =</span> binomial)</a>
-<a class="sourceLine" id="cb5-3" data-line-number="3">rhc<span class="op">$</span>ps &lt;-<span class="st"> </span><span class="kw">predict</span>(ps_model, <span class="dt">type =</span> <span class="st">&quot;response&quot;</span>)</a>
-<a class="sourceLine" id="cb5-4" data-line-number="4"></a>
-<a class="sourceLine" id="cb5-5" data-line-number="5"><span class="co"># Define policies</span></a>
-<a class="sourceLine" id="cb5-6" data-line-number="6">policy_all &lt;-<span class="st"> </span><span class="kw">rep</span>(<span class="dv">1</span>, <span class="kw">nrow</span>(rhc))</a>
-<a class="sourceLine" id="cb5-7" data-line-number="7">policy_risk &lt;-<span class="st"> </span><span class="kw">ifelse</span>(rhc<span class="op">$</span>aps1 <span class="op">&gt;</span><span class="st"> </span><span class="dv">50</span>, <span class="dv">1</span>, <span class="dv">0</span>)</a>
-<a class="sourceLine" id="cb5-8" data-line-number="8"></a>
-<a class="sourceLine" id="cb5-9" data-line-number="9"><span class="co"># Estimate Value (Inverse Propensity Weighted)</span></a>
-<a class="sourceLine" id="cb5-10" data-line-number="10"><span class="co"># Value = Mean of Y under policy. We want to MINIMIZE mortality.</span></a>
-<a class="sourceLine" id="cb5-11" data-line-number="11"><span class="co"># Equivalent to Maximizing Survival (1 - Y).</span></a>
-<a class="sourceLine" id="cb5-12" data-line-number="12"><span class="co"># Let's compute expected mortality.</span></a>
-<a class="sourceLine" id="cb5-13" data-line-number="13"></a>
-<a class="sourceLine" id="cb5-14" data-line-number="14">get_policy_value &lt;-<span class="st"> </span><span class="cf">function</span>(policy, treat, outcome, ps) {</a>
-<a class="sourceLine" id="cb5-15" data-line-number="15">  <span class="co"># IPW estimator for policy value</span></a>
-<a class="sourceLine" id="cb5-16" data-line-number="16">  <span class="co"># Weight = I(A = \pi(X)) / P(A|X)</span></a>
-<a class="sourceLine" id="cb5-17" data-line-number="17">  w &lt;-<span class="st"> </span>(treat <span class="op">==</span><span class="st"> </span>policy) <span class="op">/</span><span class="st"> </span><span class="kw">ifelse</span>(policy <span class="op">==</span><span class="st"> </span><span class="dv">1</span>, ps, <span class="dv">1</span> <span class="op">-</span><span class="st"> </span>ps)</a>
-<a class="sourceLine" id="cb5-18" data-line-number="18">  <span class="kw">mean</span>(w <span class="op">*</span><span class="st"> </span>outcome) <span class="co"># Expected Mortality</span></a>
-<a class="sourceLine" id="cb5-19" data-line-number="19">}</a>
-<a class="sourceLine" id="cb5-20" data-line-number="20"></a>
-<a class="sourceLine" id="cb5-21" data-line-number="21">val_all &lt;-<span class="st"> </span><span class="kw">get_policy_value</span>(policy_all, rhc<span class="op">$</span>treat, rhc<span class="op">$</span>outcome, rhc<span class="op">$</span>ps)</a>
-<a class="sourceLine" id="cb5-22" data-line-number="22">val_risk &lt;-<span class="st"> </span><span class="kw">get_policy_value</span>(policy_risk, rhc<span class="op">$</span>treat, rhc<span class="op">$</span>outcome, rhc<span class="op">$</span>ps)</a>
-<a class="sourceLine" id="cb5-23" data-line-number="23"></a>
-<a class="sourceLine" id="cb5-24" data-line-number="24"><span class="kw">cat</span>(<span class="st">&quot;Estimated Mortality (Treat All):&quot;</span>, <span class="kw">round</span>(val_all, <span class="dv">3</span>), <span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span>)</a>
-<a class="sourceLine" id="cb5-25" data-line-number="25"><span class="co">#&gt; Estimated Mortality (Treat All): 0.352</span></a>
-<a class="sourceLine" id="cb5-26" data-line-number="26"><span class="kw">cat</span>(<span class="st">&quot;Estimated Mortality (Risk-Based):&quot;</span>, <span class="kw">round</span>(val_risk, <span class="dv">3</span>), <span class="st">&quot;</span><span class="ch">\n</span><span class="st">&quot;</span>)</a>
-<a class="sourceLine" id="cb5-27" data-line-number="27"><span class="co">#&gt; Estimated Mortality (Risk-Based): 0.358</span></a></code></pre></div>
+<p>We compare two policies: 1. <strong>Treat All</strong>: Everyone gets
+RHC. 2. <strong>Risk-Based</strong>: Treat only if APACHE III score
+(<code>aps1</code>) &gt; 50.</p>
+<p>We estimate the <em>observational</em> value of these policies using
+IPW.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># Estimate propensity scores for adjustment</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>ps_model <span class="ot">&lt;-</span> <span class="fu">glm</span>(treat <span class="sc">~</span> age <span class="sc">+</span> sex <span class="sc">+</span> race <span class="sc">+</span> aps1 <span class="sc">+</span> cat1, <span class="at">data =</span> rhc, <span class="at">family =</span> binomial)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>rhc<span class="sc">$</span>ps <span class="ot">&lt;-</span> <span class="fu">predict</span>(ps_model, <span class="at">type =</span> <span class="st">&quot;response&quot;</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co"># Define policies</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>policy_all <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="fu">nrow</span>(rhc))</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>policy_risk <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(rhc<span class="sc">$</span>aps1 <span class="sc">&gt;</span> <span class="dv">50</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a><span class="co"># Estimate Value (Inverse Propensity Weighted)</span></span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="co"># Value = Mean of Y under policy. We want to MINIMIZE mortality.</span></span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co"># Equivalent to Maximizing Survival (1 - Y).</span></span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a><span class="co"># Let&#39;s compute expected mortality.</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>get_policy_value <span class="ot">&lt;-</span> <span class="cf">function</span>(policy, treat, outcome, ps) {</span>
+<span id="cb5-15"><a href="#cb5-15" tabindex="-1"></a>  <span class="co"># IPW estimator for policy value</span></span>
+<span id="cb5-16"><a href="#cb5-16" tabindex="-1"></a>  <span class="co"># Weight = I(A = \pi(X)) / P(A|X)</span></span>
+<span id="cb5-17"><a href="#cb5-17" tabindex="-1"></a>  w <span class="ot">&lt;-</span> (treat <span class="sc">==</span> policy) <span class="sc">/</span> <span class="fu">ifelse</span>(policy <span class="sc">==</span> <span class="dv">1</span>, ps, <span class="dv">1</span> <span class="sc">-</span> ps)</span>
+<span id="cb5-18"><a href="#cb5-18" tabindex="-1"></a>  <span class="fu">mean</span>(w <span class="sc">*</span> outcome) <span class="co"># Expected Mortality</span></span>
+<span id="cb5-19"><a href="#cb5-19" tabindex="-1"></a>}</span>
+<span id="cb5-20"><a href="#cb5-20" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" tabindex="-1"></a>val_all <span class="ot">&lt;-</span> <span class="fu">get_policy_value</span>(policy_all, rhc<span class="sc">$</span>treat, rhc<span class="sc">$</span>outcome, rhc<span class="sc">$</span>ps)</span>
+<span id="cb5-22"><a href="#cb5-22" tabindex="-1"></a>val_risk <span class="ot">&lt;-</span> <span class="fu">get_policy_value</span>(policy_risk, rhc<span class="sc">$</span>treat, rhc<span class="sc">$</span>outcome, rhc<span class="sc">$</span>ps)</span>
+<span id="cb5-23"><a href="#cb5-23" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Estimated Mortality (Treat All):&quot;</span>, <span class="fu">round</span>(val_all, <span class="dv">3</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-25"><a href="#cb5-25" tabindex="-1"></a><span class="co">#&gt; Estimated Mortality (Treat All): 0.352</span></span>
+<span id="cb5-26"><a href="#cb5-26" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">&quot;Estimated Mortality (Risk-Based):&quot;</span>, <span class="fu">round</span>(val_risk, <span class="dv">3</span>), <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span>)</span>
+<span id="cb5-27"><a href="#cb5-27" tabindex="-1"></a><span class="co">#&gt; Estimated Mortality (Risk-Based): 0.358</span></span></code></pre></div>
 </div>
 <div id="the-safety-floor" class="section level3">
 <h3>The Safety Floor</h3>
-<p>Even if the Risk-Based policy looks better, can we trust it? The <strong>Safety Floor</strong> tells us the worst-case error in our value estimate due to unmeasured confounding.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb6-1" data-line-number="1"><span class="co"># 1. Estimate Deficiency of the dataset</span></a>
-<a class="sourceLine" id="cb6-2" data-line-number="2">defom &lt;-<span class="st"> </span><span class="kw">estimate_deficiency</span>(spec_rhc, <span class="dt">methods =</span> <span class="st">&quot;iptw&quot;</span>, <span class="dt">n_boot =</span> <span class="dv">0</span>)</a>
-<a class="sourceLine" id="cb6-3" data-line-number="3"><span class="co">#&gt; ℹ Estimating deficiency: iptw</span></a>
-<a class="sourceLine" id="cb6-4" data-line-number="4">delta &lt;-<span class="st"> </span>defom<span class="op">$</span>estimates[<span class="st">&quot;iptw&quot;</span>]</a>
-<a class="sourceLine" id="cb6-5" data-line-number="5"></a>
-<a class="sourceLine" id="cb6-6" data-line-number="6"><span class="co"># 2. Compute Safety Floor</span></a>
-<a class="sourceLine" id="cb6-7" data-line-number="7"><span class="co"># Utility range is [0, 1] (Mortality 0 or 1)</span></a>
-<a class="sourceLine" id="cb6-8" data-line-number="8">bounds &lt;-<span class="st"> </span><span class="kw">policy_regret_bound</span>(defom, <span class="dt">utility_range =</span> <span class="kw">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="dt">method =</span> <span class="st">&quot;iptw&quot;</span>)</a>
-<a class="sourceLine" id="cb6-9" data-line-number="9"><span class="co">#&gt; ℹ Transfer penalty: 0.0184 (delta = 0.0184)</span></a>
-<a class="sourceLine" id="cb6-10" data-line-number="10"></a>
-<a class="sourceLine" id="cb6-11" data-line-number="11"><span class="kw">print</span>(bounds)</a>
-<a class="sourceLine" id="cb6-12" data-line-number="12"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb6-13" data-line-number="13"><span class="co">#&gt; -- Policy Regret Bounds -------------------------------------------------</span></a>
-<a class="sourceLine" id="cb6-14" data-line-number="14"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb6-15" data-line-number="15"><span class="co">#&gt; * Deficiency delta: 0.0184 </span></a>
-<a class="sourceLine" id="cb6-16" data-line-number="16"><span class="co">#&gt; * Delta mode: point </span></a>
-<a class="sourceLine" id="cb6-17" data-line-number="17"><span class="co">#&gt; * Delta method: iptw </span></a>
-<a class="sourceLine" id="cb6-18" data-line-number="18"><span class="co">#&gt; * Delta selection: pre-specified method </span></a>
-<a class="sourceLine" id="cb6-19" data-line-number="19"><span class="co">#&gt; * Utility range: [0, 1]</span></a>
-<a class="sourceLine" id="cb6-20" data-line-number="20"><span class="co">#&gt; * Transfer penalty: 0.0184 (additive regret upper bound)</span></a>
-<a class="sourceLine" id="cb6-21" data-line-number="21"><span class="co">#&gt; * Minimax floor: 0.0092 (worst-case lower bound)</span></a>
-<a class="sourceLine" id="cb6-22" data-line-number="22"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb6-23" data-line-number="23"><span class="co">#&gt; Note: this is a plug-in bound using a deficiency proxy rather than an identified exact deficiency.</span></a>
-<a class="sourceLine" id="cb6-24" data-line-number="24"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb6-25" data-line-number="25"><span class="co">#&gt; Interpretation: Transfer penalty is 1.8 % of utility range given delta</span></a></code></pre></div>
-<p><strong>Conclusion</strong>: * The <strong>Safety Floor</strong> represents the <em>irreducible uncertainty</em>. * If the difference between <code>Treat All</code> and <code>Risk-Based</code> is smaller than the safety floor, we cannot be confident the new policy is actually superior to the baseline, regardless of sample size. * This illustrates the fundamental limit of offline policy learning from observational data.</p>
+<p>Even if the Risk-Based policy looks better, can we trust it? The
+<strong>Safety Floor</strong> tells us the worst-case error in our value
+estimate due to unmeasured confounding.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># 1. Estimate Deficiency of the dataset</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>defom <span class="ot">&lt;-</span> <span class="fu">estimate_deficiency</span>(spec_rhc, <span class="at">methods =</span> <span class="st">&quot;iptw&quot;</span>, <span class="at">n_boot =</span> <span class="dv">0</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; ℹ Estimating deficiency: iptw</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>delta <span class="ot">&lt;-</span> defom<span class="sc">$</span>estimates[<span class="st">&quot;iptw&quot;</span>]</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co"># 2. Compute Safety Floor</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co"># Utility range is [0, 1] (Mortality 0 or 1)</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>bounds <span class="ot">&lt;-</span> <span class="fu">policy_regret_bound</span>(defom, <span class="at">utility_range =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>), <span class="at">method =</span> <span class="st">&quot;iptw&quot;</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; ℹ Transfer penalty: 0.0184 (delta = 0.0184)</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="fu">print</span>(bounds)</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; -- Policy Regret Bounds -------------------------------------------------</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; * Deficiency delta: 0.0184 </span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; * Delta mode: point </span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; * Delta method: iptw </span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; * Delta selection: pre-specified method </span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; * Utility range: [0, 1]</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; * Transfer penalty: 0.0184 (additive regret upper bound)</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; * Minimax floor: 0.0092 (worst-case lower bound)</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a><span class="co">#&gt; Note: this is a plug-in bound using a deficiency proxy rather than an identified exact deficiency.</span></span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-25"><a href="#cb6-25" tabindex="-1"></a><span class="co">#&gt; Interpretation: Transfer penalty is 1.8 % of utility range given delta</span></span></code></pre></div>
+<p><strong>Conclusion</strong>: * The <strong>Safety Floor</strong>
+represents the <em>irreducible uncertainty</em>. * If the difference
+between <code>Treat All</code> and <code>Risk-Based</code> is smaller
+than the safety floor, we cannot be confident the new policy is actually
+superior to the baseline, regardless of sample size. * This illustrates
+the fundamental limit of offline policy learning from observational
+data.</p>
 </div>
 </div>
 

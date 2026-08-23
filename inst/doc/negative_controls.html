@@ -12,93 +12,107 @@
 
 <meta name="author" content="Deniz Akdemir" />
 
-<meta name="date" content="2026-03-26" />
+<meta name="date" content="2026-08-10" />
 
 <title>Negative Control Diagnostics in causaldef</title>
 
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
 
 <style type="text/css">
-  code{white-space: pre-wrap;}
-  span.smallcaps{font-variant: small-caps;}
-  span.underline{text-decoration: underline;}
-  div.column{display: inline-block; vertical-align: top; width: 50%;}
-  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-  ul.task-list{list-style: none;}
-    </style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
 
 
 
 <style type="text/css">
-  code {
-    white-space: pre;
-  }
-  .sourceCode {
-    overflow: visible;
-  }
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
 </style>
 <style type="text/css" data-origin="pandoc">
-a.sourceLine { display: inline-block; line-height: 1.25; }
-a.sourceLine { pointer-events: none; color: inherit; text-decoration: inherit; }
-a.sourceLine:empty { height: 1.2em; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
-code.sourceCode { white-space: pre; position: relative; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
 div.sourceCode { margin: 1em 0; }
 pre.sourceCode { margin: 0; }
 @media screen {
 div.sourceCode { overflow: auto; }
 }
 @media print {
-code.sourceCode { white-space: pre-wrap; }
-a.sourceLine { text-indent: -1em; padding-left: 1em; }
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
 }
-pre.numberSource a.sourceLine
-  { position: relative; left: -4em; }
-pre.numberSource a.sourceLine::before
-  { content: attr(data-line-number);
-    position: relative; left: -1em; text-align: right; vertical-align: baseline;
-    border: none; pointer-events: all; display: inline-block;
-    -webkit-touch-callout: none; -webkit-user-select: none;
-    -khtml-user-select: none; -moz-user-select: none;
-    -ms-user-select: none; user-select: none;
-    padding: 0 4px; width: 4em;
-    color: #aaaaaa;
-  }
-pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
 div.sourceCode
-  {  }
+{ }
 @media screen {
-a.sourceLine::before { text-decoration: underline; }
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
-code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-code span.at { color: #7d9029; } /* Attribute */
-code span.bn { color: #40a070; } /* BaseN */
-code span.bu { } /* BuiltIn */
-code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-code span.ch { color: #4070a0; } /* Char */
-code span.cn { color: #880000; } /* Constant */
-code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-code span.dt { color: #902000; } /* DataType */
-code span.dv { color: #40a070; } /* DecVal */
-code span.er { color: #ff0000; font-weight: bold; } /* Error */
-code span.ex { } /* Extension */
-code span.fl { color: #40a070; } /* Float */
-code span.fu { color: #06287e; } /* Function */
-code span.im { } /* Import */
-code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-code span.op { color: #666666; } /* Operator */
-code span.ot { color: #007020; } /* Other */
-code span.pp { color: #bc7a00; } /* Preprocessor */
-code span.sc { color: #4070a0; } /* SpecialChar */
-code span.ss { color: #bb6688; } /* SpecialString */
-code span.st { color: #4070a0; } /* String */
-code span.va { color: #19177c; } /* Variable */
-code span.vs { color: #4070a0; } /* VerbatimString */
-code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
-
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
 </style>
 <script>
 // apply pandoc div.sourceCode style to pre.sourceCode instead
@@ -324,154 +338,187 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 
 
 
-<h1 class="title toc-ignore">Negative Control Diagnostics in causaldef</h1>
+<h1 class="title toc-ignore">Negative Control Diagnostics in
+causaldef</h1>
 <h4 class="author">Deniz Akdemir</h4>
-<h4 class="date">2026-03-26</h4>
+<h4 class="date">2026-08-10</h4>
 
 
 
 <div id="introduction" class="section level2">
 <h2>Introduction</h2>
-<p>This vignette demonstrates how to use <strong>negative control outcomes</strong> to screen for residual confounding and compute a corresponding sensitivity bound using the <code>causaldef</code> package. Negative controls provide an empirical diagnostic for whether your adjustment strategy may have failed to remove confounding.</p>
+<p>This vignette demonstrates how to use <strong>negative control
+outcomes</strong> to screen for residual confounding and compute a
+corresponding sensitivity bound using the <code>causaldef</code>
+package. Negative controls provide an empirical diagnostic for whether
+your adjustment strategy may have failed to remove confounding.</p>
 </div>
 <div id="theoretical-background" class="section level2">
 <h2>Theoretical Background</h2>
 <div id="what-is-a-negative-control-outcome" class="section level3">
 <h3>What is a Negative Control Outcome?</h3>
-<p>A <strong>negative control outcome</strong> (<span class="math inline">\(Y'\)</span>) is a variable that:</p>
+<p>A <strong>negative control outcome</strong> (<span class="math inline">\(Y&#39;\)</span>) is a variable that:</p>
 <ol style="list-style-type: decimal">
-<li><strong>Shares confounders with the true outcome <span class="math inline">\(Y\)</span></strong> — it is affected by the same unmeasured variables <span class="math inline">\(U\)</span> that confound the treatment-outcome relationship</li>
-<li><strong>Is NOT causally affected by treatment <span class="math inline">\(A\)</span></strong> — the true causal effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y'\)</span> is zero</li>
+<li><strong>Shares confounders with the true outcome <span class="math inline">\(Y\)</span></strong> — it is affected by the same
+unmeasured variables <span class="math inline">\(U\)</span> that
+confound the treatment-outcome relationship</li>
+<li><strong>Is NOT causally affected by treatment <span class="math inline">\(A\)</span></strong> — the true causal effect of
+<span class="math inline">\(A\)</span> on <span class="math inline">\(Y&#39;\)</span> is zero</li>
 </ol>
 </div>
 <div id="the-diagnostic-logic" class="section level3">
 <h3>The Diagnostic Logic</h3>
 <p>The key insight is:</p>
 <blockquote>
-<p>If your adjustment strategy correctly removes confounding, then the residual association between <span class="math inline">\(A\)</span> and <span class="math inline">\(Y'\)</span> should be zero.</p>
+<p>If your adjustment strategy correctly removes confounding, then the
+residual association between <span class="math inline">\(A\)</span> and
+<span class="math inline">\(Y&#39;\)</span> should be zero.</p>
 </blockquote>
-<p>If you observe a non-zero association between <span class="math inline">\(A\)</span> and <span class="math inline">\(Y'\)</span> after adjustment, this indicates that <strong>confounding remains</strong> and your causal estimates may be biased.</p>
+<p>If you observe a non-zero association between <span class="math inline">\(A\)</span> and <span class="math inline">\(Y&#39;\)</span> after adjustment, this indicates
+that <strong>confounding remains</strong> and your causal estimates may
+be biased. Conversely, a small or non-significant residual association
+is not a proof of identification; it is a one-sided screen that should
+be reported together with <code>delta_nc</code> or
+<code>delta_bound</code>.</p>
 </div>
 <div id="negative-control-sensitivity-bound-manuscript-thmnc_bound" class="section level3">
-<h3>Negative Control Sensitivity Bound (manuscript <code>thm:nc_bound</code>)</h3>
+<h3>Negative Control Sensitivity Bound (manuscript
+<code>thm:nc_bound</code>)</h3>
 <p>The <code>causaldef</code> package combines two ingredients:</p>
 <ol style="list-style-type: decimal">
-<li>a screening test for residual association between treatment and the negative control after adjustment, and</li>
-<li>the manuscript’s negative control sensitivity bound (<code>thm:nc_bound</code>):</li>
+<li>a screening test for residual association between treatment and the
+negative control after adjustment, and</li>
+<li>the manuscript’s negative control sensitivity bound
+(<code>thm:nc_bound</code>):</li>
 </ol>
-<p><span class="math display">\[\delta(\hat{K}) \leq \kappa \cdot \delta_{NC}(\hat{K})\]</span></p>
-<p>where: - <span class="math inline">\(\delta(\hat{K})\)</span> is the true deficiency (what we want to know) - <span class="math inline">\(\delta_{NC}(\hat{K})\)</span> is a negative-control association proxy (what we can measure) - <span class="math inline">\(\kappa\)</span> is an alignment constant reflecting how well <span class="math inline">\(Y'\)</span> proxies for <span class="math inline">\(Y\)</span>’s confounding</p>
+<p><span class="math display">\[\delta(\hat{K}) \leq \kappa \cdot
+\delta_{NC}(\hat{K})\]</span></p>
+<p>where: - <span class="math inline">\(\delta(\hat{K})\)</span> is the
+true deficiency (what we want to know) - <span class="math inline">\(\delta_{NC}(\hat{K})\)</span> is a
+negative-control association proxy (what we can measure) - <span class="math inline">\(\kappa\)</span> is an alignment constant
+reflecting how well <span class="math inline">\(Y&#39;\)</span> proxies
+for <span class="math inline">\(Y\)</span>’s confounding</p>
 </div>
 </div>
 <div id="practical-example" class="section level2">
 <h2>Practical Example</h2>
 <div id="simulating-data-with-a-negative-control" class="section level3">
 <h3>Simulating Data with a Negative Control</h3>
-<p>Let’s create a dataset where we have: - An unmeasured confounder <span class="math inline">\(U\)</span> - An observed covariate <span class="math inline">\(W\)</span> (correlated with <span class="math inline">\(U\)</span>) - Binary treatment <span class="math inline">\(A\)</span> - Outcome <span class="math inline">\(Y\)</span> affected by <span class="math inline">\(A\)</span> and <span class="math inline">\(U\)</span> - Negative control <span class="math inline">\(Y'\)</span> affected only by <span class="math inline">\(U\)</span> (not <span class="math inline">\(A\)</span>)</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb1-1" data-line-number="1"><span class="kw">library</span>(causaldef)</a>
-<a class="sourceLine" id="cb1-2" data-line-number="2"><span class="kw">set.seed</span>(<span class="dv">42</span>)</a>
-<a class="sourceLine" id="cb1-3" data-line-number="3"></a>
-<a class="sourceLine" id="cb1-4" data-line-number="4">n &lt;-<span class="st"> </span><span class="dv">500</span></a>
-<a class="sourceLine" id="cb1-5" data-line-number="5"></a>
-<a class="sourceLine" id="cb1-6" data-line-number="6"><span class="co"># Unmeasured confounder</span></a>
-<a class="sourceLine" id="cb1-7" data-line-number="7">U &lt;-<span class="st"> </span><span class="kw">rnorm</span>(n)</a>
-<a class="sourceLine" id="cb1-8" data-line-number="8"></a>
-<a class="sourceLine" id="cb1-9" data-line-number="9"><span class="co"># Observed covariate (partially captures U)</span></a>
-<a class="sourceLine" id="cb1-10" data-line-number="10">W &lt;-<span class="st"> </span><span class="fl">0.7</span> <span class="op">*</span><span class="st"> </span>U <span class="op">+</span><span class="st"> </span><span class="kw">rnorm</span>(n, <span class="dt">sd =</span> <span class="fl">0.5</span>)</a>
-<a class="sourceLine" id="cb1-11" data-line-number="11"></a>
-<a class="sourceLine" id="cb1-12" data-line-number="12"><span class="co"># Treatment assignment (confounded by U via W)</span></a>
-<a class="sourceLine" id="cb1-13" data-line-number="13">ps_true &lt;-<span class="st"> </span><span class="kw">plogis</span>(<span class="fl">0.3</span> <span class="op">+</span><span class="st"> </span><span class="fl">0.8</span> <span class="op">*</span><span class="st"> </span>U)</a>
-<a class="sourceLine" id="cb1-14" data-line-number="14">A &lt;-<span class="st"> </span><span class="kw">rbinom</span>(n, <span class="dv">1</span>, ps_true)</a>
-<a class="sourceLine" id="cb1-15" data-line-number="15"></a>
-<a class="sourceLine" id="cb1-16" data-line-number="16"><span class="co"># True causal effect</span></a>
-<a class="sourceLine" id="cb1-17" data-line-number="17">beta_true &lt;-<span class="st"> </span><span class="fl">2.0</span></a>
-<a class="sourceLine" id="cb1-18" data-line-number="18"></a>
-<a class="sourceLine" id="cb1-19" data-line-number="19"><span class="co"># Outcome (affected by A and U)</span></a>
-<a class="sourceLine" id="cb1-20" data-line-number="20">Y &lt;-<span class="st"> </span><span class="dv">1</span> <span class="op">+</span><span class="st"> </span>beta_true <span class="op">*</span><span class="st"> </span>A <span class="op">+</span><span class="st"> </span><span class="fl">1.5</span> <span class="op">*</span><span class="st"> </span>U <span class="op">+</span><span class="st"> </span><span class="kw">rnorm</span>(n)</a>
-<a class="sourceLine" id="cb1-21" data-line-number="21"></a>
-<a class="sourceLine" id="cb1-22" data-line-number="22"><span class="co"># Negative control outcome (affected by U only, NOT by A)</span></a>
-<a class="sourceLine" id="cb1-23" data-line-number="23">Y_nc &lt;-<span class="st"> </span><span class="fl">0.5</span> <span class="op">+</span><span class="st"> </span><span class="fl">1.2</span> <span class="op">*</span><span class="st"> </span>U <span class="op">+</span><span class="st"> </span><span class="kw">rnorm</span>(n, <span class="dt">sd =</span> <span class="fl">0.8</span>)</a>
-<a class="sourceLine" id="cb1-24" data-line-number="24"></a>
-<a class="sourceLine" id="cb1-25" data-line-number="25"><span class="co"># Create data frame</span></a>
-<a class="sourceLine" id="cb1-26" data-line-number="26">df &lt;-<span class="st"> </span><span class="kw">data.frame</span>(<span class="dt">W =</span> W, <span class="dt">A =</span> A, <span class="dt">Y =</span> Y, <span class="dt">Y_nc =</span> Y_nc)</a></code></pre></div>
+<p>Let’s create a dataset where we have: - An unmeasured confounder
+<span class="math inline">\(U\)</span> - An observed covariate <span class="math inline">\(W\)</span> (correlated with <span class="math inline">\(U\)</span>) - Binary treatment <span class="math inline">\(A\)</span> - Outcome <span class="math inline">\(Y\)</span> affected by <span class="math inline">\(A\)</span> and <span class="math inline">\(U\)</span> - Negative control <span class="math inline">\(Y&#39;\)</span> affected only by <span class="math inline">\(U\)</span> (not <span class="math inline">\(A\)</span>)</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(causaldef)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">42</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">500</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co"># Unmeasured confounder</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>U <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="co"># Observed covariate (partially captures U)</span></span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>W <span class="ot">&lt;-</span> <span class="fl">0.7</span> <span class="sc">*</span> U <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="at">sd =</span> <span class="fl">0.5</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a><span class="co"># Treatment assignment (confounded by U via W)</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>ps_true <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="fl">0.3</span> <span class="sc">+</span> <span class="fl">0.8</span> <span class="sc">*</span> U)</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, ps_true)</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="co"># True causal effect</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>beta_true <span class="ot">&lt;-</span> <span class="fl">2.0</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co"># Outcome (affected by A and U)</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a>Y <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">+</span> beta_true <span class="sc">*</span> A <span class="sc">+</span> <span class="fl">1.5</span> <span class="sc">*</span> U <span class="sc">+</span> <span class="fu">rnorm</span>(n)</span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co"># Negative control outcome (affected by U only, NOT by A)</span></span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a>Y_nc <span class="ot">&lt;-</span> <span class="fl">0.5</span> <span class="sc">+</span> <span class="fl">1.2</span> <span class="sc">*</span> U <span class="sc">+</span> <span class="fu">rnorm</span>(n, <span class="at">sd =</span> <span class="fl">0.8</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="co"># Create data frame</span></span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">W =</span> W, <span class="at">A =</span> A, <span class="at">Y =</span> Y, <span class="at">Y_nc =</span> Y_nc)</span></code></pre></div>
 </div>
 <div id="creating-the-causal-specification" class="section level3">
 <h3>Creating the Causal Specification</h3>
 <p>We specify the causal problem including the negative control:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb2-1" data-line-number="1">spec &lt;-<span class="st"> </span><span class="kw">causal_spec</span>(</a>
-<a class="sourceLine" id="cb2-2" data-line-number="2">  <span class="dt">data =</span> df,</a>
-<a class="sourceLine" id="cb2-3" data-line-number="3">  <span class="dt">treatment =</span> <span class="st">&quot;A&quot;</span>,</a>
-<a class="sourceLine" id="cb2-4" data-line-number="4">  <span class="dt">outcome =</span> <span class="st">&quot;Y&quot;</span>,</a>
-<a class="sourceLine" id="cb2-5" data-line-number="5">  <span class="dt">covariates =</span> <span class="st">&quot;W&quot;</span>,</a>
-<a class="sourceLine" id="cb2-6" data-line-number="6">  <span class="dt">negative_control =</span> <span class="st">&quot;Y_nc&quot;</span></a>
-<a class="sourceLine" id="cb2-7" data-line-number="7">)</a>
-<a class="sourceLine" id="cb2-8" data-line-number="8"><span class="co">#&gt; ✔ Created causal specification: n=500, 1 covariate(s)</span></a>
-<a class="sourceLine" id="cb2-9" data-line-number="9"></a>
-<a class="sourceLine" id="cb2-10" data-line-number="10"><span class="kw">print</span>(spec)</a>
-<a class="sourceLine" id="cb2-11" data-line-number="11"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb2-12" data-line-number="12"><span class="co">#&gt; -- Causal Specification --------------------------------------------------</span></a>
-<a class="sourceLine" id="cb2-13" data-line-number="13"><span class="co">#&gt; </span></a>
-<a class="sourceLine" id="cb2-14" data-line-number="14"><span class="co">#&gt; * Treatment: A ( binary )</span></a>
-<a class="sourceLine" id="cb2-15" data-line-number="15"><span class="co">#&gt; * Outcome: Y ( continuous )</span></a>
-<a class="sourceLine" id="cb2-16" data-line-number="16"><span class="co">#&gt; * Covariates: W </span></a>
-<a class="sourceLine" id="cb2-17" data-line-number="17"><span class="co">#&gt; * Sample size: 500 </span></a>
-<a class="sourceLine" id="cb2-18" data-line-number="18"><span class="co">#&gt; * Estimand: ATE </span></a>
-<a class="sourceLine" id="cb2-19" data-line-number="19"><span class="co">#&gt; * Negative control: Y_nc</span></a></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>spec <span class="ot">&lt;-</span> <span class="fu">causal_spec</span>(</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>  <span class="at">data =</span> df,</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="at">treatment =</span> <span class="st">&quot;A&quot;</span>,</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;Y&quot;</span>,</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a>  <span class="at">covariates =</span> <span class="st">&quot;W&quot;</span>,</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>  <span class="at">negative_control =</span> <span class="st">&quot;Y_nc&quot;</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a>)</span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; ✔ Created causal specification: n=500, 1 covariate(s)</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="fu">print</span>(spec)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; -- Causal Specification --------------------------------------------------</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; * Treatment: A ( binary )</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; * Outcome: Y ( continuous )</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; * Covariates: W </span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt; * Sample size: 500 </span></span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a><span class="co">#&gt; * Estimand: ATE </span></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co">#&gt; * Negative control: Y_nc</span></span></code></pre></div>
 </div>
 <div id="running-the-negative-control-diagnostic" class="section level3">
 <h3>Running the Negative Control Diagnostic</h3>
-<p>Now we test whether our IPTW adjustment successfully removes confounding:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb3-1" data-line-number="1">nc_result &lt;-<span class="st"> </span><span class="kw">nc_diagnostic</span>(</a>
-<a class="sourceLine" id="cb3-2" data-line-number="2">  spec,</a>
-<a class="sourceLine" id="cb3-3" data-line-number="3">  <span class="dt">method =</span> <span class="st">&quot;iptw&quot;</span>,</a>
-<a class="sourceLine" id="cb3-4" data-line-number="4">  <span class="dt">alpha =</span> <span class="fl">0.05</span>,</a>
-<a class="sourceLine" id="cb3-5" data-line-number="5">  <span class="dt">n_boot =</span> <span class="dv">200</span></a>
-<a class="sourceLine" id="cb3-6" data-line-number="6">)</a>
-<a class="sourceLine" id="cb3-7" data-line-number="7"></a>
-<a class="sourceLine" id="cb3-8" data-line-number="8"><span class="kw">print</span>(nc_result)</a></code></pre></div>
+<p>Now we test whether our IPTW adjustment materially reduces
+confounding:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>nc_result <span class="ot">&lt;-</span> <span class="fu">nc_diagnostic</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  spec,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;iptw&quot;</span>,</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>  <span class="at">alpha =</span> <span class="fl">0.05</span>,</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>  <span class="at">n_boot =</span> <span class="dv">200</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a>)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="fu">print</span>(nc_result)</span></code></pre></div>
 </div>
 <div id="interpreting-the-results" class="section level3">
 <h3>Interpreting the Results</h3>
 <p>The diagnostic returns:</p>
 <ul>
-<li><strong><code>screening$statistic</code></strong>: Weighted residual association between <span class="math inline">\(A\)</span> and <span class="math inline">\(Y'\)</span> after adjustment</li>
-<li><strong><code>p_value</code></strong>: Permutation p-value for that residual association</li>
-<li><strong><code>delta_nc</code></strong>: The observed negative-control association proxy</li>
-<li><strong><code>delta_bound</code></strong>: Upper bound on true deficiency (<span class="math inline">\(\kappa \times \delta_{NC}\)</span>)</li>
-<li><strong><code>falsified</code></strong>: Whether the residual-association screening test rejects</li>
+<li><strong><code>screening$statistic</code></strong>: Weighted residual
+association between <span class="math inline">\(A\)</span> and <span class="math inline">\(Y&#39;\)</span> after adjustment</li>
+<li><strong><code>p_value</code></strong>: Permutation p-value for that
+residual association</li>
+<li><strong><code>delta_nc</code></strong>: The observed
+negative-control association proxy</li>
+<li><strong><code>delta_bound</code></strong>: Upper bound on true
+deficiency (<span class="math inline">\(\kappa \times
+\delta_{NC}\)</span>)</li>
+<li><strong><code>falsified</code></strong>: Whether the
+residual-association screening test rejects</li>
 </ul>
 </div>
 <div id="scenarios" class="section level3">
 <h3>Scenarios</h3>
 <div id="scenario-1-adjustment-succeeds" class="section level4">
 <h4>Scenario 1: Adjustment Succeeds</h4>
-<p>If <span class="math inline">\(W\)</span> fully captures <span class="math inline">\(U\)</span>, the negative control test will NOT falsify:</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb4-1" data-line-number="1"><span class="co"># When W = U (no unmeasured confounding)</span></a>
-<a class="sourceLine" id="cb4-2" data-line-number="2">df_full &lt;-<span class="st"> </span>df</a>
-<a class="sourceLine" id="cb4-3" data-line-number="3">df_full<span class="op">$</span>W &lt;-<span class="st"> </span>U  <span class="co"># Perfect proxy</span></a>
-<a class="sourceLine" id="cb4-4" data-line-number="4"></a>
-<a class="sourceLine" id="cb4-5" data-line-number="5">spec_full &lt;-<span class="st"> </span><span class="kw">causal_spec</span>(</a>
-<a class="sourceLine" id="cb4-6" data-line-number="6">  df_full, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;W&quot;</span>, <span class="dt">negative_control =</span> <span class="st">&quot;Y_nc&quot;</span></a>
-<a class="sourceLine" id="cb4-7" data-line-number="7">)</a>
-<a class="sourceLine" id="cb4-8" data-line-number="8"></a>
-<a class="sourceLine" id="cb4-9" data-line-number="9">nc_full &lt;-<span class="st"> </span><span class="kw">nc_diagnostic</span>(spec_full, <span class="dt">method =</span> <span class="st">&quot;iptw&quot;</span>, <span class="dt">n_boot =</span> <span class="dv">100</span>)</a>
-<a class="sourceLine" id="cb4-10" data-line-number="10"><span class="kw">print</span>(nc_full)</a>
-<a class="sourceLine" id="cb4-11" data-line-number="11"><span class="co"># Expect: falsified = FALSE</span></a></code></pre></div>
+<p>If <span class="math inline">\(W\)</span> fully captures <span class="math inline">\(U\)</span>, the negative control test will
+typically NOT falsify:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># When W = U (no unmeasured confounding)</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>df_full <span class="ot">&lt;-</span> df</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>df_full<span class="sc">$</span>W <span class="ot">&lt;-</span> U  <span class="co"># Perfect proxy</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>spec_full <span class="ot">&lt;-</span> <span class="fu">causal_spec</span>(</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a>  df_full, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;W&quot;</span>, <span class="at">negative_control =</span> <span class="st">&quot;Y_nc&quot;</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a>)</span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a>nc_full <span class="ot">&lt;-</span> <span class="fu">nc_diagnostic</span>(spec_full, <span class="at">method =</span> <span class="st">&quot;iptw&quot;</span>, <span class="at">n_boot =</span> <span class="dv">100</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="fu">print</span>(nc_full)</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co"># Expect: falsified = FALSE</span></span></code></pre></div>
 </div>
 <div id="scenario-2-adjustment-fails" class="section level4">
 <h4>Scenario 2: Adjustment Fails</h4>
 <p>When <span class="math inline">\(W\)</span> is a poor proxy for <span class="math inline">\(U\)</span>, falsification occurs:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb5-1" data-line-number="1"><span class="co"># When W is noise (no information about U)</span></a>
-<a class="sourceLine" id="cb5-2" data-line-number="2">df_bad &lt;-<span class="st"> </span>df</a>
-<a class="sourceLine" id="cb5-3" data-line-number="3">df_bad<span class="op">$</span>W &lt;-<span class="st"> </span><span class="kw">rnorm</span>(n)  <span class="co"># Useless proxy</span></a>
-<a class="sourceLine" id="cb5-4" data-line-number="4"></a>
-<a class="sourceLine" id="cb5-5" data-line-number="5">spec_bad &lt;-<span class="st"> </span><span class="kw">causal_spec</span>(</a>
-<a class="sourceLine" id="cb5-6" data-line-number="6">  df_bad, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;W&quot;</span>, <span class="dt">negative_control =</span> <span class="st">&quot;Y_nc&quot;</span></a>
-<a class="sourceLine" id="cb5-7" data-line-number="7">)</a>
-<a class="sourceLine" id="cb5-8" data-line-number="8"></a>
-<a class="sourceLine" id="cb5-9" data-line-number="9">nc_bad &lt;-<span class="st"> </span><span class="kw">nc_diagnostic</span>(spec_bad, <span class="dt">method =</span> <span class="st">&quot;iptw&quot;</span>, <span class="dt">n_boot =</span> <span class="dv">100</span>)</a>
-<a class="sourceLine" id="cb5-10" data-line-number="10"><span class="kw">print</span>(nc_bad)</a>
-<a class="sourceLine" id="cb5-11" data-line-number="11"><span class="co"># Expect: falsified = TRUE</span></a></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># When W is noise (no information about U)</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>df_bad <span class="ot">&lt;-</span> df</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>df_bad<span class="sc">$</span>W <span class="ot">&lt;-</span> <span class="fu">rnorm</span>(n)  <span class="co"># Useless proxy</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>spec_bad <span class="ot">&lt;-</span> <span class="fu">causal_spec</span>(</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  df_bad, <span class="st">&quot;A&quot;</span>, <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;W&quot;</span>, <span class="at">negative_control =</span> <span class="st">&quot;Y_nc&quot;</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>)</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>nc_bad <span class="ot">&lt;-</span> <span class="fu">nc_diagnostic</span>(spec_bad, <span class="at">method =</span> <span class="st">&quot;iptw&quot;</span>, <span class="at">n_boot =</span> <span class="dv">100</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a><span class="fu">print</span>(nc_bad)</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a><span class="co"># Expect: falsified = TRUE</span></span></code></pre></div>
 </div>
 </div>
 </div>
@@ -481,14 +528,22 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <h3>Ideal Properties</h3>
 <p>The best negative control outcomes have:</p>
 <ol style="list-style-type: decimal">
-<li><strong>Strong confounding alignment</strong>: <span class="math inline">\(Y'\)</span> shares the same unmeasured confounders as <span class="math inline">\(Y\)</span></li>
-<li><strong>Zero treatment effect</strong>: No plausible mechanism by which <span class="math inline">\(A\)</span> affects <span class="math inline">\(Y'\)</span></li>
+<li><strong>Strong confounding alignment</strong>: <span class="math inline">\(Y&#39;\)</span> shares the same unmeasured
+confounders as <span class="math inline">\(Y\)</span></li>
+<li><strong>Zero treatment effect</strong>: No plausible mechanism by
+which <span class="math inline">\(A\)</span> affects <span class="math inline">\(Y&#39;\)</span></li>
 <li><strong>Measurable</strong>: Available in your dataset</li>
 </ol>
 </div>
 <div id="examples-by-domain" class="section level3">
 <h3>Examples by Domain</h3>
 <table>
+<colgroup>
+<col width="14%" />
+<col width="20%" />
+<col width="16%" />
+<col width="49%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>Domain</th>
@@ -528,51 +583,55 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 </div>
 <div id="combining-with-deficiency-estimation" class="section level2">
 <h2>Combining with Deficiency Estimation</h2>
-<p>The negative control diagnostic complements deficiency estimation:</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb6-1" data-line-number="1"><span class="co"># Step 1: Estimate deficiency</span></a>
-<a class="sourceLine" id="cb6-2" data-line-number="2">def_results &lt;-<span class="st"> </span><span class="kw">estimate_deficiency</span>(</a>
-<a class="sourceLine" id="cb6-3" data-line-number="3">  spec,</a>
-<a class="sourceLine" id="cb6-4" data-line-number="4">  <span class="dt">methods =</span> <span class="kw">c</span>(<span class="st">&quot;unadjusted&quot;</span>, <span class="st">&quot;iptw&quot;</span>, <span class="st">&quot;aipw&quot;</span>),</a>
-<a class="sourceLine" id="cb6-5" data-line-number="5">  <span class="dt">n_boot =</span> <span class="dv">100</span></a>
-<a class="sourceLine" id="cb6-6" data-line-number="6">)</a>
-<a class="sourceLine" id="cb6-7" data-line-number="7"></a>
-<a class="sourceLine" id="cb6-8" data-line-number="8"><span class="kw">print</span>(def_results)</a>
-<a class="sourceLine" id="cb6-9" data-line-number="9"></a>
-<a class="sourceLine" id="cb6-10" data-line-number="10"><span class="co"># Step 2: Run negative control diagnostic on best method</span></a>
-<a class="sourceLine" id="cb6-11" data-line-number="11">best_method &lt;-<span class="st"> </span><span class="kw">names</span>(<span class="kw">which.min</span>(def_results<span class="op">$</span>estimates))</a>
-<a class="sourceLine" id="cb6-12" data-line-number="12">nc_check &lt;-<span class="st"> </span><span class="kw">nc_diagnostic</span>(spec, <span class="dt">method =</span> best_method, <span class="dt">n_boot =</span> <span class="dv">100</span>)</a>
-<a class="sourceLine" id="cb6-13" data-line-number="13"></a>
-<a class="sourceLine" id="cb6-14" data-line-number="14"><span class="co"># Step 3: Compute policy bounds if assumptions not falsified</span></a>
-<a class="sourceLine" id="cb6-15" data-line-number="15"><span class="cf">if</span> (<span class="op">!</span>nc_check<span class="op">$</span>falsified) {</a>
-<a class="sourceLine" id="cb6-16" data-line-number="16">  bounds &lt;-<span class="st"> </span><span class="kw">policy_regret_bound</span>(</a>
-<a class="sourceLine" id="cb6-17" data-line-number="17">    def_results,</a>
-<a class="sourceLine" id="cb6-18" data-line-number="18">    <span class="dt">utility_range =</span> <span class="kw">c</span>(<span class="op">-</span><span class="dv">5</span>, <span class="dv">10</span>),</a>
-<a class="sourceLine" id="cb6-19" data-line-number="19">    <span class="dt">method =</span> best_method</a>
-<a class="sourceLine" id="cb6-20" data-line-number="20">  )</a>
-<a class="sourceLine" id="cb6-21" data-line-number="21">  <span class="kw">print</span>(bounds)</a>
-<a class="sourceLine" id="cb6-22" data-line-number="22">} <span class="cf">else</span> {</a>
-<a class="sourceLine" id="cb6-23" data-line-number="23">  <span class="kw">warning</span>(<span class="st">&quot;Causal assumptions falsified. Consider additional covariates.&quot;</span>)</a>
-<a class="sourceLine" id="cb6-24" data-line-number="24">}</a></code></pre></div>
+<p>The negative control diagnostic complements deficiency
+estimation:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># Step 1: Estimate deficiency</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>def_results <span class="ot">&lt;-</span> <span class="fu">estimate_deficiency</span>(</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  spec,</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">methods =</span> <span class="fu">c</span>(<span class="st">&quot;unadjusted&quot;</span>, <span class="st">&quot;iptw&quot;</span>, <span class="st">&quot;aipw&quot;</span>),</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  <span class="at">n_boot =</span> <span class="dv">100</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>)</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="fu">print</span>(def_results)</span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co"># Step 2: Run negative control diagnostic on best method</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>best_method <span class="ot">&lt;-</span> <span class="fu">names</span>(<span class="fu">which.min</span>(def_results<span class="sc">$</span>estimates))</span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>nc_check <span class="ot">&lt;-</span> <span class="fu">nc_diagnostic</span>(spec, <span class="at">method =</span> best_method, <span class="at">n_boot =</span> <span class="dv">100</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co"># Step 3: Compute policy bounds if assumptions not falsified</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span>nc_check<span class="sc">$</span>falsified) {</span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a>  bounds <span class="ot">&lt;-</span> <span class="fu">policy_regret_bound</span>(</span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a>    def_results,</span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a>    <span class="at">utility_range =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">10</span>),</span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a>    <span class="at">method =</span> best_method</span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a>  )</span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a>  <span class="fu">print</span>(bounds)</span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a>} <span class="cf">else</span> {</span>
+<span id="cb6-23"><a href="#cb6-23" tabindex="-1"></a>  <span class="fu">warning</span>(<span class="st">&quot;Causal assumptions falsified. Consider additional covariates.&quot;</span>)</span>
+<span id="cb6-24"><a href="#cb6-24" tabindex="-1"></a>}</span></code></pre></div>
 </div>
 <div id="advanced-estimating-kappa" class="section level2">
 <h2>Advanced: Estimating Kappa</h2>
-<p>The alignment constant <span class="math inline">\(\kappa\)</span> affects the bound’s tightness. The default <span class="math inline">\(\kappa = 1\)</span> is conservative. You can estimate <span class="math inline">\(\kappa\)</span> from domain knowledge:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><a class="sourceLine" id="cb7-1" data-line-number="1"><span class="co"># If you believe Y' has 80% of Y's confounding structure:</span></a>
-<a class="sourceLine" id="cb7-2" data-line-number="2">nc_tight &lt;-<span class="st"> </span><span class="kw">nc_diagnostic</span>(</a>
-<a class="sourceLine" id="cb7-3" data-line-number="3">  spec,</a>
-<a class="sourceLine" id="cb7-4" data-line-number="4">  <span class="dt">method =</span> <span class="st">&quot;iptw&quot;</span>,</a>
-<a class="sourceLine" id="cb7-5" data-line-number="5">  <span class="dt">kappa =</span> <span class="fl">0.8</span>,</a>
-<a class="sourceLine" id="cb7-6" data-line-number="6">  <span class="dt">n_boot =</span> <span class="dv">100</span></a>
-<a class="sourceLine" id="cb7-7" data-line-number="7">)</a>
-<a class="sourceLine" id="cb7-8" data-line-number="8"></a>
-<a class="sourceLine" id="cb7-9" data-line-number="9"><span class="kw">print</span>(nc_tight)</a></code></pre></div>
+<p>The alignment constant <span class="math inline">\(\kappa\)</span>
+affects the bound’s tightness. The default <span class="math inline">\(\kappa = 1\)</span> is conservative. You can
+estimate <span class="math inline">\(\kappa\)</span> from domain
+knowledge:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="co"># If you believe Y&#39; has 80% of Y&#39;s confounding structure:</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>nc_tight <span class="ot">&lt;-</span> <span class="fu">nc_diagnostic</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  spec,</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">&quot;iptw&quot;</span>,</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a>  <span class="at">kappa =</span> <span class="fl">0.8</span>,</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a>  <span class="at">n_boot =</span> <span class="dv">100</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a>)</span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="fu">print</span>(nc_tight)</span></code></pre></div>
 </div>
 <div id="summary" class="section level2">
 <h2>Summary</h2>
 <table>
 <colgroup>
-<col width="52%"></col>
-<col width="47%"></col>
+<col width="52%" />
+<col width="47%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -599,14 +658,23 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 </tr>
 </tbody>
 </table>
-<p>Negative control diagnostics provide a <strong>data-driven</strong> way to assess causal assumptions. Use them alongside deficiency estimation for robust causal inference.</p>
+<p>Negative control diagnostics provide a <strong>data-driven</strong>
+way to assess causal assumptions. Use them alongside deficiency
+estimation as screening and sensitivity tools, not as stand-alone
+validation.</p>
 </div>
 <div id="references" class="section level2">
 <h2>References</h2>
 <ol style="list-style-type: decimal">
-<li><p>Akdemir, D. (2026). Constraints on Causal Inference as Experiment Comparison. DOI: 10.5281/zenodo.18367347. See <code>thm:nc_bound</code> (Negative Control Sensitivity Bound).</p></li>
-<li><p>Lipsitch, M., Tchetgen, E., &amp; Cohen, T. (2010). Negative controls: A tool for detecting confounding and bias. <em>Epidemiology</em>, 21(3), 383-388.</p></li>
-<li><p>Shi, X., Miao, W., &amp; Tchetgen Tchetgen, E. (2020). A selective review of negative control methods. <em>Current Epidemiology Reports</em>, 7, 190-202.</p></li>
+<li><p>Akdemir, D. (2026). Constraints on Causal Inference as Experiment
+Comparison. DOI: 10.5281/zenodo.21877511. See <code>thm:nc_bound</code>
+(Negative Control Sensitivity Bound).</p></li>
+<li><p>Lipsitch, M., Tchetgen, E., &amp; Cohen, T. (2010). Negative
+controls: A tool for detecting confounding and bias.
+<em>Epidemiology</em>, 21(3), 383-388.</p></li>
+<li><p>Shi, X., Miao, W., &amp; Tchetgen Tchetgen, E. (2020). A
+selective review of negative control methods. <em>Current Epidemiology
+Reports</em>, 7, 190-202.</p></li>
 </ol>
 </div>
 

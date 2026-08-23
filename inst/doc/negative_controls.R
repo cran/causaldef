@@ -46,6 +46,7 @@ spec <- causal_spec(
 print(spec)
 
 ## ----nc-diagnostic, eval=FALSE------------------------------------------------
+# set.seed(123)
 # nc_result <- nc_diagnostic(
 #   spec,
 #   method = "iptw",
