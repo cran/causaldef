@@ -82,12 +82,13 @@ cat("=== Policy Deployment Decision ===\n\n")
 
 delta_best <- min(def_results$estimates)
 M <- diff(utility_range)
-transfer_penalty <- M * delta_best
-minimax_floor <- 0.5 * M * delta_best
+n_actions <- 2
+transfer_penalty <- 2 * n_actions * M * delta_best
+minimax_floor <- 0.25 * M * delta_best
 
 cat(sprintf("Best achievable deficiency: %.3f\n", delta_best))
-cat(sprintf("Transfer penalty (M*delta): %.1f points\n", transfer_penalty))
-cat(sprintf("Minimax safety floor (M/2*delta): %.1f points\n", minimax_floor))
+cat(sprintf("Transfer penalty (2*|A|*M*delta): %.1f points\n", transfer_penalty))
+cat(sprintf("Minimax safety floor (M/4*delta): %.1f points\n", minimax_floor))
 cat(sprintf("Observed regret: %.1f points\n", obs_regret))
 
 if (!is.null(bounds$regret_bound)) {

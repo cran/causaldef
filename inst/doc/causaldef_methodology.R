@@ -135,35 +135,35 @@ frontier <- confounding_frontier(spec, grid_size = 30)
 
 # Calculate the delta corresponding to an acceptable transfer-penalty limit
 # Suppose our max acceptable transfer penalty is 0.2 units, and M=10
-# Transfer penalty = M * delta  =>  delta = transfer penalty / M
+# Transfer penalty = 4 * M * delta (binary treatment)  =>  delta = transfer penalty / (4 * M)
 acceptable_transfer_penalty <- 0.2
 M <- 10
-delta_threshold <- acceptable_transfer_penalty / M
+delta_threshold <- acceptable_transfer_penalty / (4 * M)
 
 plot(frontier, type = "heatmap", threshold = c(delta_threshold)) 
 
 ## ----survival, eval = eval_surv-----------------------------------------------
-data("hct_outcomes")
-
-# Event: death (1) vs no death by the observed follow-up time (0)
-hct_outcomes$event_death <- as.integer(as.character(hct_outcomes$event_status) == "Death")
-
-spec_surv <- causal_spec_survival(
-  data = hct_outcomes,
-  treatment = "conditioning_intensity",
-  time = "time_to_event",
-  event = "event_death",
-  covariates = c("age", "disease_status", "kps", "donor_type"),
-  estimand = "RMST",
-  horizon = 24
-)
-
-# Estimate deficiency (Distance between Obs and Target Survival Expts)
-surv_results <- estimate_deficiency(spec_surv, methods = c("unadjusted", "iptw"))
-
-# Estimate Effect (RMST Difference + Survival Curves)
-surv_effect <- estimate_effect(surv_results, target_method = "iptw")
-
-print(surv_effect)
-plot(surv_effect)
+# data("hct_outcomes")
+# 
+# # Event: death (1) vs no death by the observed follow-up time (0)
+# hct_outcomes$event_death <- as.integer(as.character(hct_outcomes$event_status) == "Death")
+# 
+# spec_surv <- causal_spec_survival(
+#   data = hct_outcomes,
+#   treatment = "conditioning_intensity",
+#   time = "time_to_event",
+#   event = "event_death",
+#   covariates = c("age", "disease_status", "kps", "donor_type"),
+#   estimand = "RMST",
+#   horizon = 24
+# )
+# 
+# # Estimate deficiency (Distance between Obs and Target Survival Expts)
+# surv_results <- estimate_deficiency(spec_surv, methods = c("unadjusted", "iptw"))
+# 
+# # Estimate Effect (RMST Difference + Survival Curves)
+# surv_effect <- estimate_effect(surv_results, target_method = "iptw")
+# 
+# print(surv_effect)
+# plot(surv_effect)
 

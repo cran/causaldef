@@ -1,7 +1,7 @@
 Package: causaldef
 Type: Package
 Title: Decision-Theoretic Causal Diagnostics via Experiment Deficiency
-Version: 0.2.1
+Version: 0.3.0
 Authors@R: 
     person(given = "Deniz",
            family = "Akdemir",
@@ -11,7 +11,7 @@ Author: Deniz Akdemir [aut, cre]
 Maintainer: Deniz Akdemir <deniz.akdemir.work@gmail.com>
 Description: Implements a deficiency-theoretic framework for causal inference,
     grounded in the classical theory of statistical experiment comparison,
-    as described in Akdemir (2026) <doi:10.5281/zenodo.21877511>. Provides
+    as described in Akdemir (2026) <doi:10.5281/zenodo.18367346>. Provides
     theorem-backed bounds together with computable proxy diagnostics for
     information loss from confounding, selection bias, and distributional
     shift. Supports continuous, binary, count, survival, and competing risks
@@ -34,6 +34,6 @@ Config/Needs/website: pkgdown
 VignetteBuilder: knitr
 Language: en-US
 NeedsCompilation: no
-Packaged: 2026-08-10 18:42:58 UTC; dakdemir
+Packaged: 2026-11-09 15:57:17 UTC; deniz
 Repository: CRAN
-Date/Publication: 2026-08-23 05:10:02 UTC
+Date/Publication: 2026-11-09 17:20:02 UTC

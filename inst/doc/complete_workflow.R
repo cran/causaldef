@@ -162,77 +162,77 @@ bounds_hct <- policy_regret_bound(
 print(bounds_hct)
 
 ## ----effect-hct, eval = eval_surv_effect--------------------------------------
-# Estimate RMST difference
-effect_hct <- estimate_effect(
-    deficiency_hct,
-    target_method = "iptw",
-    contrast = c("Myeloablative", "Reduced")
-)
-
-print(effect_hct)
+# # Estimate RMST difference
+# effect_hct <- estimate_effect(
+#     deficiency_hct,
+#     target_method = "iptw",
+#     contrast = c("Myeloablative", "Reduced")
+# )
+# 
+# print(effect_hct)
 
 ## ----effect-hct-note, results='asis', eval = !eval_surv_effect----------------
-# cat("Effect-estimation chunks are skipped on runtimes without the required survival support. The deficiency, frontier, and regret-bound calculations above still provide the main observational-versus-interventional diagnostics for this example.")
+cat("Effect-estimation chunks are skipped on runtimes without the required survival support. The deficiency, frontier, and regret-bound calculations above still provide the main observational-versus-interventional diagnostics for this example.")
 
 ## ----decision-hct, results='asis', eval = eval_surv_effect--------------------
-delta_iptw <- deficiency_hct$estimates["iptw"]
-transfer_penalty <- bounds_hct$transfer_penalty
-minimax_floor <- bounds_hct$minimax_floor
-rmst_diff <- effect_hct$estimate
-
-# Decision logic
-if (transfer_penalty < 1) {
-    evidence_quality <- "LOW residual decision risk"
-} else if (transfer_penalty < 2) {
-    evidence_quality <- "MODERATE residual decision risk"
-} else {
-    evidence_quality <- "HIGH residual decision risk"
-}
-
-# Benefit-to-risk ratio
-if (!is.na(rmst_diff) && !is.na(transfer_penalty) && transfer_penalty > 0) {
-    benefit_to_risk <- abs(rmst_diff) / transfer_penalty
-    recommendation <- ifelse(benefit_to_risk > 2,
-        "The estimated effect exceeds the transfer penalty, but the recommendation should still be qualified by residual confounding risk.",
-        "The estimated effect is not clearly separated from the transfer penalty; avoid strong recommendations from observational evidence alone."
-    )
-} else {
-    benefit_to_risk <- NA
-    recommendation <- "Unable to calculate benefit-to-risk ratio"
-}
-
-cat(sprintf(
-    "
-## HCT Treatment Decision Report
-
-**RMST Difference (IPTW):** %.2f months (%s favored)
-**Deficiency:** %.3f
-**Residual Decision Risk:** %s
-**Transfer Penalty:** %.2f months
-**Minimax Safety Floor:** %.2f months
-
-**Benefit-to-Risk Ratio:** %.1f:1
-**Recommendation:** %s
-
-### Clinical Translation
-
-The observational evidence suggests %s conditioning provides approximately
-%.1f months difference in restricted mean survival within the first 24 months.
-
-However, the transfer penalty is %.1f months and the minimax safety floor is %.1f months
-on the 0--24 month utility scale. This is a decision-relevant amount of residual uncertainty, so clinicians should weigh it against individual patient factors and avoid over-interpreting the observational comparison.
-",
-    abs(rmst_diff),
-    ifelse(rmst_diff > 0, "Myeloablative", "Reduced"),
-    delta_iptw,
-    evidence_quality,
-    transfer_penalty,
-    minimax_floor,
-    benefit_to_risk,
-    recommendation,
-    ifelse(rmst_diff > 0, "myeloablative", "reduced-intensity"),
-    abs(rmst_diff),
-    transfer_penalty,
-    minimax_floor
-))
+# delta_iptw <- deficiency_hct$estimates["iptw"]
+# transfer_penalty <- bounds_hct$transfer_penalty
+# minimax_floor <- bounds_hct$minimax_floor
+# rmst_diff <- effect_hct$estimate
+# 
+# # Decision logic
+# if (transfer_penalty < 1) {
+#     evidence_quality <- "LOW residual decision risk"
+# } else if (transfer_penalty < 2) {
+#     evidence_quality <- "MODERATE residual decision risk"
+# } else {
+#     evidence_quality <- "HIGH residual decision risk"
+# }
+# 
+# # Benefit-to-risk ratio
+# if (!is.na(rmst_diff) && !is.na(transfer_penalty) && transfer_penalty > 0) {
+#     benefit_to_risk <- abs(rmst_diff) / transfer_penalty
+#     recommendation <- ifelse(benefit_to_risk > 2,
+#         "The estimated effect exceeds the transfer penalty, but the recommendation should still be qualified by residual confounding risk.",
+#         "The estimated effect is not clearly separated from the transfer penalty; avoid strong recommendations from observational evidence alone."
+#     )
+# } else {
+#     benefit_to_risk <- NA
+#     recommendation <- "Unable to calculate benefit-to-risk ratio"
+# }
+# 
+# cat(sprintf(
+#     "
+# ## HCT Treatment Decision Report
+# 
+# **RMST Difference (IPTW):** %.2f months (%s favored)
+# **Deficiency:** %.3f
+# **Residual Decision Risk:** %s
+# **Transfer Penalty:** %.2f months
+# **Minimax Safety Floor:** %.2f months
+# 
+# **Benefit-to-Risk Ratio:** %.1f:1
+# **Recommendation:** %s
+# 
+# ### Clinical Translation
+# 
+# The observational evidence suggests %s conditioning provides approximately
+# %.1f months difference in restricted mean survival within the first 24 months.
+# 
+# However, the transfer penalty is %.1f months and the minimax safety floor is %.1f months
+# on the 0--24 month utility scale. This is a decision-relevant amount of residual uncertainty, so clinicians should weigh it against individual patient factors and avoid over-interpreting the observational comparison.
+# ",
+#     abs(rmst_diff),
+#     ifelse(rmst_diff > 0, "Myeloablative", "Reduced"),
+#     delta_iptw,
+#     evidence_quality,
+#     transfer_penalty,
+#     minimax_floor,
+#     benefit_to_risk,
+#     recommendation,
+#     ifelse(rmst_diff > 0, "myeloablative", "reduced-intensity"),
+#     abs(rmst_diff),
+#     transfer_penalty,
+#     minimax_floor
+# ))
 

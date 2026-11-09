@@ -104,16 +104,16 @@ bound <- policy_regret_bound(
 print(bound)
 
 ## ----effect, eval = eval_surv_effect------------------------------------------
-effect_iptw <- estimate_effect(
-  results_hct,
-  target_method = "iptw",
-  contrast = c("Myeloablative", "Reduced")
-)
-
-print(effect_iptw)
+# effect_iptw <- estimate_effect(
+#   results_hct,
+#   target_method = "iptw",
+#   contrast = c("Myeloablative", "Reduced")
+# )
+# 
+# print(effect_iptw)
 
 ## ----effect-note, results='asis', eval = !eval_surv_effect--------------------
-# cat("Effect-estimation is skipped on runtimes without the required survival support. The deficiency and regret-bound calculations above still provide the main diagnostic quantities for this example.")
+cat("Effect-estimation is skipped on runtimes without the required survival support. The deficiency and regret-bound calculations above still provide the main diagnostic quantities for this example.")
 
 ## ----frontier-----------------------------------------------------------------
 frontier <- confounding_frontier(
